@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scuba-decide"
+description = "Small decisions from your own model, with a measured limit on wrong answers"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.9"
+dependencies = []
+dynamic = ["version"]
+keywords = ["llm", "classification", "conformal prediction", "logprobs", "mcp", "agents"]
+
+[project.scripts]
+scuba-decide = "scuba_decide:main"
+
+[project.urls]
+Source = "https://github.com/scubamount/scuba-decide"
+
+[tool.setuptools]
+py-modules = ["scuba_decide"]
+
+[tool.setuptools.dynamic]
+version = { attr = "scuba_decide.__version__" }

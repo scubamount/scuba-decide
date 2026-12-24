@@ -1,0 +1,300 @@
+{"id": "snli-val-00411", "text": "Source: People dressed in costumes walking down a street.\nClaim: Humans wearing clothes on the street.", "answer": "yes"}
+{"id": "snli-val-01565", "text": "Source: A bunch of people are walking in a crowded area.\nClaim: A bunch of people are walking in a mall.", "answer": "no"}
+{"id": "snli-val-02841", "text": "Source: A male is placing an order in a deli.\nClaim: A man buying ice cream at the movie theater.", "answer": "no"}
+{"id": "snli-val-08717", "text": "Source: People working together to plant flowers.\nClaim: People are planting lilacs.", "answer": "no"}
+{"id": "snli-val-04553", "text": "Source: Two tanned men wearing shorts are pulling a fishing net along a beach shore.\nClaim: The man are pulling in tuna fish.", "answer": "no"}
+{"id": "snli-val-04314", "text": "Source: Muzzled greyhounds are racing along a dog track.\nClaim: The dogs are in a shelter after being used.", "answer": "no"}
+{"id": "snli-val-09463", "text": "Source: A woman in a college t-shirt walking quickly carrying two shopping bags.\nClaim: A college student is carrying bags.", "answer": "no"}
+{"id": "snli-val-06156", "text": "Source: A singer is performing before a small crowd outside.\nClaim: A heavy metal band plays an arena show.", "answer": "no"}
+{"id": "snli-val-00013", "text": "Source: A man in a blue shirt standing in front of a garage-like structure painted with geometric designs.\nClaim: A man is wearing a blue shirt", "answer": "yes"}
+{"id": "snli-val-01280", "text": "Source: Someone holding a bag of oranges walking outside.\nClaim: Someone is juggling oranges", "answer": "no"}
+{"id": "snli-val-00596", "text": "Source: A happy boy is jumping in front OD city fountain.\nClaim: There is a boy near a fountain.", "answer": "yes"}
+{"id": "snli-val-00987", "text": "Source: A youngster straddles a small makeshift bench while his companion plays in the doorway nearby.\nClaim: A kid falls off a staircase", "answer": "no"}
+{"id": "snli-val-05728", "text": "Source: A man is throwing water on a woman in front of a brick building while two men and another woman watch.\nClaim: The man is throwing water on a woman.", "answer": "yes"}
+{"id": "snli-val-06676", "text": "Source: A woman playing baseball walks back to her base while her feamle teammate follows.\nClaim: The woman's team just got their third out and it's time to switch sides.", "answer": "no"}
+{"id": "snli-val-08377", "text": "Source: Three men and two women stand facing the ocean from the shore on a sunny day.\nClaim: People stand in the ocean waves.", "answer": "no"}
+{"id": "snli-val-05104", "text": "Source: A man holding a child is looking at toys in a store.\nClaim: A man is holding his daughter while looking at toys in a store.", "answer": "no"}
+{"id": "snli-val-01968", "text": "Source: A person is standing on top of a snow covered mountain.\nClaim: A person stands on a mountain.", "answer": "yes"}
+{"id": "snli-val-08487", "text": "Source: A skier slaloms by a red flag.\nClaim: A skier slaloms by a red flag and viwed by public.", "answer": "no"}
+{"id": "snli-val-00031", "text": "Source: A senior is waiting at the window of a restaurant that serves sandwiches.\nClaim: A man is waiting in line for the bus.", "answer": "no"}
+{"id": "snli-val-05907", "text": "Source: People working together to build a shed.\nClaim: people are doing nothing", "answer": "no"}
+{"id": "snli-val-06460", "text": "Source: Three people are playing a game, wearing white clothes, somewhere tropical.\nClaim: A few people playing a game of golf in the tropics.", "answer": "no"}
+{"id": "snli-val-02854", "text": "Source: A man is singing on stage with his fingers in a stuffed bear's nose.\nClaim: A man on stage singing accompanied by a stuffed bear is a ventriloquist.", "answer": "no"}
+{"id": "snli-val-06480", "text": "Source: A person in a green coat looks upwards while leaning against a fixture in front of a tree.\nClaim: A person is looking up at a cloudy sky.", "answer": "no"}
+{"id": "snli-val-04928", "text": "Source: A little girl is sitting on the counter dangling one foot in the sink whilst holding a dish jet washer.\nClaim: A blond human sitting", "answer": "no"}
+{"id": "snli-val-03157", "text": "Source: Two cars parked on the side of a street with seven people doing different tasks on the sidewalk.\nClaim: there are 2 cars on the street and people on the sidewalk.", "answer": "yes"}
+{"id": "snli-val-00628", "text": "Source: A woman rock-climbs in a rural area.\nClaim: The woman is exercising.", "answer": "no"}
+{"id": "snli-val-08638", "text": "Source: Two blond girls and 2 brunettes walking down a really long hallway with intricate paintings on the walls.\nClaim: Four people are in a hallway.", "answer": "yes"}
+{"id": "snli-val-01687", "text": "Source: Reflections of people walking in a big city.\nClaim: A group of workers walk to their downtown jobs.", "answer": "no"}
+{"id": "snli-val-07139", "text": "Source: A baseball player catching a ball as it comes to him.\nClaim: A sports player is playing a sport.", "answer": "yes"}
+{"id": "snli-val-08088", "text": "Source: A man is sitting outside next to fruit.\nClaim: A man sleeps on a car.", "answer": "no"}
+{"id": "snli-val-09638", "text": "Source: A crowd of people with a lady with a bright orange shirt and another lady in black have their backs to the camera.\nClaim: There are people facing away from the camera.", "answer": "yes"}
+{"id": "snli-val-05878", "text": "Source: A woman wearing a large bandanna around her neck is sitting at a table putting poker chips into a plastic bag.\nClaim: a woman sitting at a table is done playing poker, so she is putting the poker chips away.", "answer": "no"}
+{"id": "snli-val-01197", "text": "Source: A boy is posing next to his scooter.\nClaim: A boy is dancing with his friend.", "answer": "no"}
+{"id": "snli-val-07573", "text": "Source: A crowd of interested people surrounds a man swinging a sledgehammer.\nClaim: A man shows a group of people how to use a sledgehammer.", "answer": "no"}
+{"id": "snli-val-00116", "text": "Source: A woman sitting outside weaving a long piece of red, white, and blue cloth.\nClaim: She is weaving an american flag", "answer": "no"}
+{"id": "snli-val-04819", "text": "Source: A woman is standing on the sidewalk, in front of a crosswalk.\nClaim: A crossing guard waits for school to let out.", "answer": "no"}
+{"id": "snli-val-05175", "text": "Source: A train is being worked on buy three men.\nClaim: The men are working on the boat.", "answer": "no"}
+{"id": "snli-val-07562", "text": "Source: A group of women are sitting and knitting together in a cafe.\nClaim: the women are in the cafe", "answer": "yes"}
+{"id": "snli-val-07664", "text": "Source: The woman is holding the hand of the little girl in the red dress with the polka-dotted skirt.\nClaim: A child wearing polka dots hold her mom's hand as they walk to school.", "answer": "no"}
+{"id": "snli-val-07708", "text": "Source: A group of young soccer players run down the field after the ball.\nClaim: Rival teams compete for the ball.", "answer": "no"}
+{"id": "snli-val-09599", "text": "Source: A dog runs through the woods near a cottage.\nClaim: the dog is sleeping on the ground", "answer": "no"}
+{"id": "snli-val-04750", "text": "Source: A batsman is about to swing for a baseball whilst the catcher and referee wait behind him.\nClaim: People are playing a game", "answer": "yes"}
+{"id": "snli-val-02172", "text": "Source: Two boys are swimming underwater in a pool and a girl is swimming in the background.\nClaim: They are playing in a sand box", "answer": "no"}
+{"id": "snli-val-02604", "text": "Source: Two young men in unusual clothing are jumping in a gym.\nClaim: The two men are freinds", "answer": "no"}
+{"id": "snli-val-03585", "text": "Source: The kids watched as the soda bottle launched into the air.\nClaim: There is a soda bottle flying.", "answer": "yes"}
+{"id": "snli-val-09814", "text": "Source: A gentleman in a striped shirt gesturing with a stick-like object in his hand while passersby stare at him.\nClaim: A gentleman in a striped shirt gesturing", "answer": "yes"}
+{"id": "snli-val-01117", "text": "Source: A guy with long brown curly hair wearing a white t-shirt is looking into the camera with something in his mouth. a\nClaim: A person looks at something", "answer": "yes"}
+{"id": "snli-val-06640", "text": "Source: Two people are biking past a house and field in the country.\nClaim: Two people are playing video games.", "answer": "no"}
+{"id": "snli-val-07481", "text": "Source: A woman in a jacket and scarf looking a table that a man in a black shirt is cooking something on.\nClaim: A man is giving a woman cooking lessons.", "answer": "no"}
+{"id": "snli-val-04199", "text": "Source: One football player holding the ball is chased by another football player from the opposing team\nClaim: A woman with a ball being chased by a football player.", "answer": "no"}
+{"id": "snli-val-06118", "text": "Source: An elderly gentleman ransacking a waste container.\nClaim: An old man looks through a garbage can.", "answer": "yes"}
+{"id": "snli-val-06386", "text": "Source: A inside view of an apartment showing 2 couches and a coffee table.\nClaim: There is a room with furniture in it.", "answer": "yes"}
+{"id": "snli-val-08067", "text": "Source: A woman with a purple purse sits on the metro with her suitcase.\nClaim: A woman is waiting for a train.", "answer": "no"}
+{"id": "snli-val-08268", "text": "Source: An athlete on the Slough Jets hockey team is skating on an ice rink with a hockey stick equipped.\nClaim: A person ice skating.", "answer": "yes"}
+{"id": "snli-val-00778", "text": "Source: Two men wrestle on the floor in front of an group of young men.\nClaim: Two men are wrestling at a meet.", "answer": "no"}
+{"id": "snli-val-02403", "text": "Source: Two power walkers walking beside one another in a race.\nClaim: Two people in a race", "answer": "yes"}
+{"id": "snli-val-04737", "text": "Source: Two men, one with a black shirt and the other with a white shirt, are kicking each other without making contact.\nClaim: Two men are kicking at each other", "answer": "yes"}
+{"id": "snli-val-04917", "text": "Source: A young girl wearing a pink shirt and jeans is running through a flowered field.\nClaim: A girl is running across the field to see her dog.", "answer": "no"}
+{"id": "snli-val-07009", "text": "Source: A woman is pushing her bike with a baby carriage in front.\nClaim: A woman is going for a ride in the park with her baby.", "answer": "no"}
+{"id": "snli-val-00433", "text": "Source: A woman holds her child out of a red window, next to a Color TV sign.\nClaim: The TV holds a woman who holds a child.", "answer": "no"}
+{"id": "snli-val-07571", "text": "Source: A man about to smash something with a very large sledgehammer.\nClaim: the sledgehammer is large", "answer": "yes"}
+{"id": "snli-val-01571", "text": "Source: A race dog numbered six is midair.\nClaim: The dog is in midair", "answer": "yes"}
+{"id": "snli-val-04878", "text": "Source: A dalmatian runs through the woods.\nClaim: a dog runs through the woods.", "answer": "yes"}
+{"id": "snli-val-04824", "text": "Source: A man is playing the guitar while on his right is another man looking at his keyboard.\nClaim: Two men drink coffee.", "answer": "no"}
+{"id": "snli-val-04415", "text": "Source: A lady looks to her right and holds a mini camera.\nClaim: A lady is looking to her left.", "answer": "no"}
+{"id": "snli-val-02376", "text": "Source: A young man wearing black jumps off a height while people clap.\nClaim: The man is jumping off a cliff.", "answer": "no"}
+{"id": "snli-val-03126", "text": "Source: A man with a black hat, a pair of glasses, and a long white beard sits next to a painting of himself.\nClaim: The man did a self portrait of himself.", "answer": "no"}
+{"id": "snli-val-08625", "text": "Source: Three women on a stage, one wearing red shoes, black pants, and a gray shirt is sitting on a prop, another is sitting on the floor, and the third wearing a black shirt and pants is standing, as a gentleman in the back tunes an instrument.\nClaim: There are two women standing on the stage", "answer": "no"}
+{"id": "snli-val-03629", "text": "Source: Two grownups are waiting for the bus to arrive on a cold day.\nClaim: The are standing on the tree.", "answer": "no"}
+{"id": "snli-val-06521", "text": "Source: A man is rock crawling up a rock wall\nClaim: A man is going up a rock wall.", "answer": "yes"}
+{"id": "snli-val-00150", "text": "Source: Colorfully dressed people walk down the center of the road, with onlookers behind a barricade.\nClaim: A group of people in a motorcade driving past an audience.", "answer": "no"}
+{"id": "snli-val-07116", "text": "Source: An athlete executes a judo throw while a judge watches.\nClaim: The athlete is performing a karate toss.", "answer": "no"}
+{"id": "snli-val-03977", "text": "Source: A gentleman cooks multiple dishes while preparing extra ingredients in his kitchen, windows open behind him.\nClaim: A man inside of a building.", "answer": "yes"}
+{"id": "snli-val-08697", "text": "Source: A lone red, white, and black race car is being driven by a single driver on a racetrack.\nClaim: car parked in the ground", "answer": "no"}
+{"id": "snli-val-04180", "text": "Source: A left-handed pitcher wearing the number 40 is throwing a ball to a catcher.\nClaim: a dog sleeps", "answer": "no"}
+{"id": "snli-val-02203", "text": "Source: Three young men are watching a tennis match on a large screen outdoors.\nClaim: Three young men watching a tennis match on a screen outdoors, because their brother is playing.", "answer": "no"}
+{"id": "snli-val-03392", "text": "Source: Person in yellow shirt is cleaning the way.\nClaim: A maid is at her job in a house.", "answer": "no"}
+{"id": "snli-val-09101", "text": "Source: Two people sitting on a bench by the water with a dog.\nClaim: Two people are doing squats", "answer": "no"}
+{"id": "snli-val-06837", "text": "Source: A poor family is leaving their home with only a few belongings.\nClaim: A family has been evicted.", "answer": "no"}
+{"id": "snli-val-03196", "text": "Source: Four boys are shown in a house playing and all wear t-shirts.\nClaim: The boys are playing together.", "answer": "yes"}
+{"id": "snli-val-09304", "text": "Source: A little girl sitting in a small body of water, with sand and beach toys surrounding her.\nClaim: The girl is about to play with some friends.", "answer": "no"}
+{"id": "snli-val-04030", "text": "Source: A woman with a guitar smiles in front of a microphone.\nClaim: A woman is lighting a fuse.", "answer": "no"}
+{"id": "snli-val-08519", "text": "Source: A girl in a red and white uniform tagging out a girl in a black uniform and helmet during a competitive game of softball.\nClaim: Two girls in softball uniforms are sitting on the ground.", "answer": "no"}
+{"id": "snli-val-07526", "text": "Source: A young man in a blue checkered dress shirt sits with a young woman in a black and white striped shirt and another young woman in a white shirt as they sit on each of his legs in a park.\nClaim: People are sitting in a public area.", "answer": "yes"}
+{"id": "snli-val-03070", "text": "Source: A man is holding a pile of newspapers in a lobby, and a woman next to him has taken one of the newspapers and is smiling.\nClaim: The man is carrying a box of tools in both arms.", "answer": "no"}
+{"id": "snli-val-07915", "text": "Source: A woman wearing a red scarf raises her hand as she walks in a parade.\nClaim: A woman raises her hand as she walks in a parade for St. Patrick's Day.", "answer": "no"}
+{"id": "snli-val-00314", "text": "Source: Three elephants, each carrying a group of people, walking through the water.\nClaim: Three elephants carry people through the water.", "answer": "yes"}
+{"id": "snli-val-00191", "text": "Source: Girl plays with colorful letters on the floor.\nClaim: The girl is having fun learning her letters.", "answer": "yes"}
+{"id": "snli-val-08399", "text": "Source: A man in a bear suit, holding the head of the costume in his hand, stands at the back of a crowd.\nClaim: fish in bowl", "answer": "no"}
+{"id": "snli-val-07763", "text": "Source: A street vendor in chef's clothing with a food cart, which has gathered people around it.\nClaim: A street vendor is outside.", "answer": "yes"}
+{"id": "snli-val-08334", "text": "Source: Scene from a life show with man singing in the center, there are two women one on each side of him.\nClaim: A man is singing on stage.", "answer": "yes"}
+{"id": "snli-val-06189", "text": "Source: A man in a suit and tie and a woman with luggage join others in waiting in the London Underground.\nClaim: A couple are travelling to see friends in London.", "answer": "no"}
+{"id": "snli-val-06761", "text": "Source: Three children run on a sidewalk with a river on one side and a wall on the other.\nClaim: Three children are swimming next to the sidewalk.", "answer": "no"}
+{"id": "snli-val-04442", "text": "Source: several kids wait in line in front of an ice cream truck at night\nClaim: A group of teenagers at a concert.", "answer": "no"}
+{"id": "snli-val-01547", "text": "Source: A man and woman are drinking at a bar.\nClaim: A couple is out on a date", "answer": "no"}
+{"id": "snli-val-03132", "text": "Source: Two men practicing a form of martial arts in a wooden-floored studio.\nClaim: Two men practicing martial arts", "answer": "yes"}
+{"id": "snli-val-06936", "text": "Source: A group of men are playing rugby in a field with houses visible in the distance.\nClaim: The field is wet", "answer": "no"}
+{"id": "snli-val-09144", "text": "Source: A group of women observe as two men attempt to fix their bikes.\nClaim: The women fix bikes as men watch.", "answer": "no"}
+{"id": "snli-val-01622", "text": "Source: A man is looking affected by results from his poker game.\nClaim: The man plays poker", "answer": "yes"}
+{"id": "snli-val-08401", "text": "Source: A group of men riding bicycles in a line.\nClaim: The men riding together.", "answer": "yes"}
+{"id": "snli-val-05086", "text": "Source: A boy in an innertube in the pool splashing and smiling.\nClaim: A boy in a pool.", "answer": "yes"}
+{"id": "snli-val-04197", "text": "Source: A woman dressed in a blue long-sleeved shirt and wearing a hairnet.\nClaim: The woman has something on her head.", "answer": "no"}
+{"id": "snli-val-08735", "text": "Source: This man is trying to make his wife laugh by blowing bubbles in the bathtub.\nClaim: There is a man outside, hanging up laundry.", "answer": "no"}
+{"id": "snli-val-08970", "text": "Source: A race cars muffler catches on fire.\nClaim: The car was sabotaged", "answer": "no"}
+{"id": "snli-val-01744", "text": "Source: A person with an electric drill doing something to a toy animal.\nClaim: The toy is wooden", "answer": "no"}
+{"id": "snli-val-04183", "text": "Source: A man in a blue shirt and a man helps the cyclist while the man in the gray jacket watches.\nClaim: A man is wearing a black shirt", "answer": "no"}
+{"id": "snli-val-06325", "text": "Source: Two people are walking towards a wooded building.\nClaim: The building is walking toward the men.", "answer": "no"}
+{"id": "snli-val-06628", "text": "Source: Two men, each wearing a white tee-shirt and headphones make adjustments to a machine while shaded by a dark umbrella-like contraption.\nClaim: Technicians servicing machinery under hastily constructed shade.", "answer": "no"}
+{"id": "snli-val-09476", "text": "Source: A girl and a guy biking down a long strip of road with people jogging in the distance.\nClaim: A boyfriend and girlfriend enjoy a date of riding their bikes through the park.", "answer": "no"}
+{"id": "snli-val-09720", "text": "Source: Five children are on a slide, all dressed in different colored clothes.\nClaim: Children sleeping at night.", "answer": "no"}
+{"id": "snli-val-09004", "text": "Source: This car is leaving a dust trail as it travels along a dirt road in a wooded area.\nClaim: A car is traveling along a dirt road.", "answer": "yes"}
+{"id": "snli-val-03454", "text": "Source: A classroom full of men, with the teacher up front.\nClaim: A group of men are learning English", "answer": "no"}
+{"id": "snli-val-03936", "text": "Source: A man in a white shirt is sitting on a crate.\nClaim: The man is old.", "answer": "no"}
+{"id": "snli-val-04611", "text": "Source: Two young children are sitting atop an elephant that is eating greens and standing in front a platform with man dressed in a white shirt standing off to the side.\nClaim: The man is telling the elephant where to go.", "answer": "no"}
+{"id": "snli-val-05215", "text": "Source: A man in a green shirt and black hat is smoothing concrete.\nClaim: The man is drilling into concrete.", "answer": "no"}
+{"id": "snli-val-04290", "text": "Source: A woman smiling as she hold two white dishes of food up, there is also a table full of food on the table.\nClaim: A woman is surrounded by lots of food.", "answer": "yes"}
+{"id": "snli-val-00505", "text": "Source: A man in a blue shirt is in a lab looking into a microscope.\nClaim: A man is on job in the lab", "answer": "no"}
+{"id": "snli-val-07874", "text": "Source: There are two men playing college basketball, one in light blue and one in white, and fans are looking on.\nClaim: Women are talking", "answer": "no"}
+{"id": "snli-val-07042", "text": "Source: A man gives a speech at an ornate costume party.\nClaim: A man is public speaking.", "answer": "yes"}
+{"id": "snli-val-08687", "text": "Source: A man walking towards the open sea.\nClaim: Man is walk towards the sea.", "answer": "yes"}
+{"id": "snli-val-08544", "text": "Source: A man wearing a tan hat and shirt, an orange safety vest, and dark glasses gestures towards a nearby car.\nClaim: The man is not wearing glasses.", "answer": "no"}
+{"id": "snli-val-09290", "text": "Source: Six workers are working on the train tracks.\nClaim: Six workers are completing repair on a train track.", "answer": "no"}
+{"id": "snli-val-07098", "text": "Source: a child is on the ground crying.\nClaim: A child sleeping soundly inside its crib.", "answer": "no"}
+{"id": "snli-val-05681", "text": "Source: A group of men are standing in a field with papers.\nClaim: Men are standing.", "answer": "yes"}
+{"id": "snli-val-08322", "text": "Source: A man and woman, she's dressed all in white, he has a white shirt, holding hands while walking\nClaim: A man and woman hold hands.", "answer": "yes"}
+{"id": "snli-val-02104", "text": "Source: A man in a yellow excavator on a construction site.\nClaim: the guy is on the excavator", "answer": "yes"}
+{"id": "snli-val-02278", "text": "Source: A dark-haired drummer is playing his set with enthusiasm.\nClaim: The drummer is performing.", "answer": "yes"}
+{"id": "snli-val-02581", "text": "Source: A man, with a green cloth over his face, rests with his arms crossed beside a tan wall.\nClaim: The man is covering his face and taking a break.", "answer": "yes"}
+{"id": "snli-val-04145", "text": "Source: A rock climber climbs a steep mountain.\nClaim: a climber is trying to get to the top of the mountain", "answer": "yes"}
+{"id": "snli-val-01978", "text": "Source: A man is wearing a hard hat and orange jacket standing in front of a red ladder.\nClaim: A man stands in front of a ladder.", "answer": "yes"}
+{"id": "snli-val-07854", "text": "Source: two people in a rowboat in a river.\nClaim: Two people escape from a sinking ship in a river using a rowboat.", "answer": "no"}
+{"id": "snli-val-01757", "text": "Source: Two girls on an amusement park ride smiling and laughing.\nClaim: The two girls were home watching television and feeling sad", "answer": "no"}
+{"id": "snli-val-01425", "text": "Source: Football players on a field in front of a crowd.\nClaim: There are people watching football on tv", "answer": "no"}
+{"id": "snli-val-00004", "text": "Source: Two young children in blue jerseys, one with the number 9 and one with the number 2 are standing on wooden steps in a bathroom and washing their hands in a sink.\nClaim: Two kids at a ballgame wash their hands.", "answer": "no"}
+{"id": "snli-val-05811", "text": "Source: Small red airplane flies over mountaintop dropping red substance over fire.\nClaim: the plane is a firefighter.", "answer": "no"}
+{"id": "snli-val-04457", "text": "Source: Two men, one wearing a red shirt and another wearing a blue shirt, are inspecting a small tree while others are at work in the background.\nClaim: Two lumberjacks consult each other on how to down a tree.", "answer": "no"}
+{"id": "snli-val-00889", "text": "Source: A medium sized brown dog jumping\nClaim: The brown dog jumps up and down.", "answer": "yes"}
+{"id": "snli-val-02989", "text": "Source: Two people sit on a bench leaned against a building with writing on it.\nClaim: Tow people are resting their backs against a bench.", "answer": "yes"}
+{"id": "snli-val-07785", "text": "Source: A boy wearing a black shirt is playing a game at the arcade.\nClaim: A kid is in the field.", "answer": "no"}
+{"id": "snli-val-04980", "text": "Source: A blond girl with a graphic t-shirt wheeling a wheelbarrow across a lawn.\nClaim: The blond girl is sleeping in bed.", "answer": "no"}
+{"id": "snli-val-03723", "text": "Source: An airplane flying over a fence with a few bystanders watching it as it approaches its landing.\nClaim: The airplane is heavy", "answer": "yes"}
+{"id": "snli-val-06906", "text": "Source: A young boy is on a patio crowded with metal tables and chairs and 2 yellow umbrellas.\nClaim: A young boy is on a crowded patio.", "answer": "yes"}
+{"id": "snli-val-04703", "text": "Source: Man builds detailed sand castle on the beach.\nClaim: An adult is working with sand.", "answer": "yes"}
+{"id": "snli-val-00885", "text": "Source: A young couple sit on the couch, the woman wearing a blue work shirt, her eyes half closed, while the man sits with his arm around her, looking towards the camera, in a gray shirt.\nClaim: A couple sit on the couch", "answer": "yes"}
+{"id": "snli-val-05920", "text": "Source: A horse and rider on a steeplechase course.\nClaim: A jockey is riding a horse.", "answer": "yes"}
+{"id": "snli-val-03042", "text": "Source: Six children splashing in an outdoor water park.\nClaim: Kids are playing video games.", "answer": "no"}
+{"id": "snli-val-00653", "text": "Source: People sit around a circular bar.\nClaim: friends sit at a bar", "answer": "no"}
+{"id": "snli-val-09683", "text": "Source: Leaving the amusement park with lots of prizes.\nClaim: Leaving the amusment park.", "answer": "yes"}
+{"id": "snli-val-09516", "text": "Source: Two boys laying tile in a bathroom.\nClaim: Some kids are napping.", "answer": "no"}
+{"id": "snli-val-09114", "text": "Source: A street filled with people walking and riding bikes.\nClaim: A market street filled with people walking and riding bikes.", "answer": "no"}
+{"id": "snli-val-01803", "text": "Source: A man sweeping in the street.\nClaim: A man is using his vaccuum to clean the street.", "answer": "no"}
+{"id": "snli-val-05687", "text": "Source: Scientists sit in a laboratory in sterile clothing while looking at microscopes.\nClaim: Scientists are looking at microscopes", "answer": "yes"}
+{"id": "snli-val-03761", "text": "Source: A girl sits on a bench holding an inflatable tiger next to another girl in a colorful outfit.\nClaim: The girl in the colorful outfit is the other girl's sister.", "answer": "no"}
+{"id": "snli-val-03618", "text": "Source: Interior of the restaurant chain: Planet Hollywood, various movie memorabilia decorate the space.\nClaim: The inside of a restaurant that has been renovated and remodeled.", "answer": "no"}
+{"id": "snli-val-05955", "text": "Source: Construction workers walk towards their next job.\nClaim: The construction crew is done for the day", "answer": "no"}
+{"id": "snli-val-09121", "text": "Source: A mother pushing a stroller and holding the hand of a toddler.\nClaim: A mother is walking with a child.", "answer": "yes"}
+{"id": "snli-val-01945", "text": "Source: Two men sleeping on a park bench, slumped over each other.\nClaim: Two men are sleeping.", "answer": "yes"}
+{"id": "snli-val-04066", "text": "Source: A brown dog is about to catch a treat.\nClaim: A brown dog is given a treat.", "answer": "yes"}
+{"id": "snli-val-05280", "text": "Source: There is a blue bowl and a fruit platter on the table which is covered with a white tablecloth.\nClaim: Food is on a table.", "answer": "yes"}
+{"id": "snli-val-09950", "text": "Source: A man is herding horned cows on a horse.\nClaim: A person is herding his cattle on his ranch.", "answer": "no"}
+{"id": "snli-val-00399", "text": "Source: Four young men sit on the floor close to a television that is showing Elmo from Sesame Street.\nClaim: Four males are sitting indoors.", "answer": "yes"}
+{"id": "snli-val-07811", "text": "Source: two wrestlers wrestling, the one on the bottom is in submission and could possibly be in pain.\nClaim: The good friends eat ice cream together", "answer": "no"}
+{"id": "snli-val-00643", "text": "Source: Three workers are trimming down trees.\nClaim: There are three business men", "answer": "no"}
+{"id": "snli-val-04439", "text": "Source: A person is climbing a cliff wall, over a rocky shore, using a rope.\nClaim: A man climbs over treacherous rocks to reach the fishing hole.", "answer": "no"}
+{"id": "snli-val-04568", "text": "Source: A woman walking a dog on a leash at the beach, trailing behind as a pug follows another unseen woman.\nClaim: two dogs play off leash", "answer": "no"}
+{"id": "snli-val-05093", "text": "Source: A couple are having lunch together.\nClaim: People are sharing a sandwich.", "answer": "no"}
+{"id": "snli-val-02413", "text": "Source: Man on bike, with bike clothing and helmet on, having trouble maneuvering through sand from beach.\nClaim: The man is sailing a boat.", "answer": "no"}
+{"id": "snli-val-09393", "text": "Source: A girl in a child's swimming pool.\nClaim: A girl in a small swimming pool.", "answer": "yes"}
+{"id": "snli-val-00604", "text": "Source: Two kids on a boat, one with a paddle, and the other on the edge wearing a life vest.\nClaim: Two kids are sleeping in bed.", "answer": "no"}
+{"id": "snli-val-01034", "text": "Source: A man standing in front of a brick building.\nClaim: A man is outside with a woman.", "answer": "no"}
+{"id": "snli-val-02650", "text": "Source: The person in black T-shirt is sitting.\nClaim: The man is attending a concert.", "answer": "no"}
+{"id": "snli-val-06128", "text": "Source: The couple are wearing glasses intended for 3D movies.\nClaim: A couple are both wearing accessories.", "answer": "yes"}
+{"id": "snli-val-01473", "text": "Source: Man in leather jacket reading a book.\nClaim: The jacket is fleece", "answer": "no"}
+{"id": "snli-val-04504", "text": "Source: A young boy is taking a nap underneath a piece of cardboard that reads, \"Connie Facial Tissues.\"\nClaim: He sleeps under a large blanket", "answer": "no"}
+{"id": "snli-val-02416", "text": "Source: A person is wearing a helmet and protective clothing while riding a four-wheeled vehicle.\nClaim: The person is riding a bicycle.", "answer": "no"}
+{"id": "snli-val-01292", "text": "Source: A female dancer works on striking a pose.\nClaim: The woman is practicing modeling.", "answer": "yes"}
+{"id": "snli-val-07360", "text": "Source: A woman sitting in a tan chair beside of a dog while smiling at the camera.\nClaim: A man sitting in a tan chair beside of a dog while smiling at the camera.", "answer": "no"}
+{"id": "snli-val-01180", "text": "Source: A guy on a skateboard, jumping off some steps.\nClaim: a guy with a skateboard making a jump for the first time", "answer": "no"}
+{"id": "snli-val-09886", "text": "Source: An old woman in a green and blue plaid shirt is standing on a crowded sidewalk smiling.\nClaim: A woman having a cavity removed.", "answer": "no"}
+{"id": "snli-val-00208", "text": "Source: A lot of people walking outside a row of shops with an older man with his hands in his pocket is closer to the camera.\nClaim: A lot of people walking outside a row of shops with a man with hands in his pockets.", "answer": "yes"}
+{"id": "snli-val-07476", "text": "Source: Girl in pink bathing suit with right arm in air behind a seagull on the beach near the water.\nClaim: The girl is at the museum.", "answer": "no"}
+{"id": "snli-val-08411", "text": "Source: Three young girls are walking hand in hand in a crowd of people.\nClaim: A girl walks by herself through her neighborhood.", "answer": "no"}
+{"id": "snli-val-00588", "text": "Source: A man is walking away from tents with the word Camden on them.\nClaim: The man is walking.", "answer": "yes"}
+{"id": "snli-val-01635", "text": "Source: A hiker pokes his head out of a tent high in the mountains.\nClaim: The hiker is swimming in a pool.", "answer": "no"}
+{"id": "snli-val-01386", "text": "Source: A group of people looking at menus in a white restaurant.\nClaim: The people are sleeping in their beds.", "answer": "no"}
+{"id": "snli-val-03771", "text": "Source: These three men dressed in blue, yellow and white, are playing a sport.\nClaim: The men are dressed in all black.", "answer": "no"}
+{"id": "snli-val-03623", "text": "Source: This young man is wearing blue jeans and a cowboy hat, and is walking away from a calf that is currently roped within an arena.\nClaim: A person in jeans", "answer": "yes"}
+{"id": "snli-val-09314", "text": "Source: Four people with shopping carts full of bags.\nClaim: A group of people just went grocery shopping", "answer": "no"}
+{"id": "snli-val-01227", "text": "Source: A man and woman are pictured from behind sitting close together on a couch while they play Nintendo DS\nClaim: A pair of people walk the dog on the sidewalk.", "answer": "no"}
+{"id": "snli-val-06002", "text": "Source: Two children are sitting in the same wooden lawn chair while a green rake is leaning against the same chair.\nClaim: The children are getting ready for anap.", "answer": "no"}
+{"id": "snli-val-05331", "text": "Source: Four children playing at a preschool, one looking out the window, one is running, and the other two are playing with wooden blocks.\nClaim: The children at outside.", "answer": "no"}
+{"id": "snli-val-00474", "text": "Source: A man with a large power drill standing next to his daughter with a vacuum cleaner hose.\nClaim: The man and girl are painting the walls.", "answer": "no"}
+{"id": "snli-val-09058", "text": "Source: A group of people play a game in the road.\nClaim: a boat out of the water", "answer": "no"}
+{"id": "snli-val-02434", "text": "Source: Two men in animal print pants sleep on a white bed.\nClaim: Two men are inside.", "answer": "yes"}
+{"id": "snli-val-01506", "text": "Source: A couple is a standing together the woman is adjusting a flower on the man's lapel and they are dressed in wedding apparel.\nClaim: People are going to a family wedding.", "answer": "no"}
+{"id": "snli-val-00104", "text": "Source: A view of the back of a woman having a beverage.\nClaim: woman has a drink", "answer": "yes"}
+{"id": "snli-val-01262", "text": "Source: Three men gathered around a table of pink fish.\nClaim: A bunch of people are gathered around a piece of furniture.", "answer": "yes"}
+{"id": "snli-val-06345", "text": "Source: A man in a blue shirt climbs a rock while people behind him in red shirts watch.\nClaim: A man watches others climbing a rock.", "answer": "no"}
+{"id": "snli-val-05361", "text": "Source: A young man is holding a small boy who is wearing a backpack in front of a derelict building in a poor country.\nClaim: A man is touring a city with his son", "answer": "no"}
+{"id": "snli-val-06840", "text": "Source: A man at the beach, building a sand castle.\nClaim: The waves have torn down a sand castle that the man is standing near.", "answer": "no"}
+{"id": "snli-val-07200", "text": "Source: A man with a striped shirt looks at a load of green and yellow vegetables on the back of a truck.\nClaim: A man selling vegetables from the back of a truck.", "answer": "no"}
+{"id": "snli-val-00001", "text": "Source: Two women are embracing while holding to go packages.\nClaim: Two woman are holding packages.", "answer": "yes"}
+{"id": "snli-val-03173", "text": "Source: Gymnast does a flip on blue flooring.\nClaim: A gymnast displays their skills with a flip", "answer": "yes"}
+{"id": "snli-val-04768", "text": "Source: Guy playing the guitar on a bench with another man watching him.\nClaim: The guitar is on fire.", "answer": "no"}
+{"id": "snli-val-03029", "text": "Source: a tan dog jumping over a red and blue toy\nClaim: A dog eats the food in his dish.", "answer": "no"}
+{"id": "snli-val-04694", "text": "Source: A Man in a blue shirt and jeans is walking across the street.\nClaim: A woman is running on a dirt track.", "answer": "no"}
+{"id": "snli-val-00632", "text": "Source: A blond woman shows her profile in front of a white luxury car.\nClaim: A brunette woman shows her profile in front of a white luxury car.", "answer": "no"}
+{"id": "snli-val-02530", "text": "Source: A young woman tennis player dressed in black carries many tennis balls on her racket.\nClaim: A young woman never wears white dress.", "answer": "no"}
+{"id": "snli-val-01288", "text": "Source: A girl and boy are smiling in a green hallway.\nClaim: People are standing in a hallway.", "answer": "yes"}
+{"id": "snli-val-04211", "text": "Source: A man wearing glasses and black clothing is sitting while a man in a vest drinks in the background.\nClaim: A man is wearing glasses and black clothing.", "answer": "yes"}
+{"id": "snli-val-00956", "text": "Source: A man in a bar drinks from a pitcher while a man in a green hat looks on and a woman in a black shirt drink from a glass.\nClaim: A child is sitting on a bar stool.", "answer": "no"}
+{"id": "snli-val-04988", "text": "Source: A young man shielding himself from a stream of water from a fire engine by using an umbrella.\nClaim: A young man gets hit in the face with a frisbee.", "answer": "no"}
+{"id": "snli-val-05804", "text": "Source: Teens doing there best at a jump photo.\nClaim: Girls are in mid-air.", "answer": "no"}
+{"id": "snli-val-00749", "text": "Source: A young blond woman with braided pigtails and wearing blue biking gear is bicycle racing along a dirt track.\nClaim: A young blond girl is laying in bed.", "answer": "no"}
+{"id": "snli-val-08705", "text": "Source: Young girl playing with chocolate milk powder.\nClaim: The girl is a grandparent", "answer": "no"}
+{"id": "snli-val-06673", "text": "Source: A large black dog and a small brown dog are playing in the house.\nClaim: The dogs are playing in the yard.", "answer": "no"}
+{"id": "snli-val-06409", "text": "Source: A woman is riding a horse along a track.\nClaim: A woman is in a horse race.", "answer": "no"}
+{"id": "snli-val-08574", "text": "Source: A man in a black, white, and red uniform is holding yellow ski poles and racing or preparing to race.\nClaim: A man is revving his dirt bike, ready for his race.", "answer": "no"}
+{"id": "snli-val-01526", "text": "Source: A man in a beige trench coat is walking in the rain.\nClaim: A man in a blue shirt is sitting in the rain.", "answer": "no"}
+{"id": "snli-val-01356", "text": "Source: Two toddler girls appear to enjoy basking on a pile of leaves as they smile for the camera.\nClaim: Two toddlers are fast asleep in their cribs.", "answer": "no"}
+{"id": "snli-val-03917", "text": "Source: A man playing a banjo near a tree at an outdoor event.\nClaim: The man is playing a cello inside.", "answer": "no"}
+{"id": "snli-val-05755", "text": "Source: A woman wearing a white shirt and jeans crosses a rope bridge in a wooded area.\nClaim: A woman wearing a white shirt crosses a bridge in a wooded area.", "answer": "yes"}
+{"id": "snli-val-02347", "text": "Source: A referee is talking with a couple of soccer players in red jerseys.\nClaim: There is a soccer game today.", "answer": "yes"}
+{"id": "snli-val-09199", "text": "Source: Woman sitting at a park bench reading a book.\nClaim: the woman is driving down the road.", "answer": "no"}
+{"id": "snli-val-08566", "text": "Source: A man grabs the spokes of his bicycle while he jumps.\nClaim: A man owns a blue bicycle.", "answer": "no"}
+{"id": "snli-val-02934", "text": "Source: A puppet show consisting of humans standing on tall sticks.\nClaim: The puppets eat human.", "answer": "no"}
+{"id": "snli-val-03580", "text": "Source: A group of teenagers are standing in front of some tents, most of them are holding skateboards.\nClaim: A group of teenagers are holding something", "answer": "no"}
+{"id": "snli-val-07126", "text": "Source: A young woman wearing a white cardigan and shorts sitting on the edge of a platform that is raised above a body of water.\nClaim: The woman is taking a shower.", "answer": "no"}
+{"id": "snli-val-09932", "text": "Source: One little toddler wearing blue pajamas and a little girl wearing red pajamas opening presents on christmas day.\nClaim: A grown man sits and weeps.", "answer": "no"}
+{"id": "snli-val-00212", "text": "Source: A barefooted adolescent boy in a yellow shirt reaching the top of a small skateboarding ramp.\nClaim: a boy is barefooted", "answer": "yes"}
+{"id": "snli-val-03683", "text": "Source: The lady in the red jacket is helping the other lady decide what to buy.\nClaim: There are multiple people present.", "answer": "yes"}
+{"id": "snli-val-04065", "text": "Source: A brown dog opens his mouth to catch a piece of food.\nClaim: A dog catches food.", "answer": "yes"}
+{"id": "snli-val-03312", "text": "Source: In a Little League baseball game, the batter watches as the ball he has just hit flies off toward right field, with the catcher looking on.\nClaim: The batter watches the ball fly towards right field", "answer": "yes"}
+{"id": "snli-val-00119", "text": "Source: A person powerwashing stairs leading down to a pool.\nClaim: a dog chases a cat", "answer": "no"}
+{"id": "snli-val-03317", "text": "Source: An elderly saxophonist performing at an outdoor event.\nClaim: A world reknown musician performs his last performance at and outdoor music festival.", "answer": "no"}
+{"id": "snli-val-04528", "text": "Source: Two dogs are tied up outside a shop, with a bicycle leaning against the wall of the shop.\nClaim: Two dogs are eatting pizza.", "answer": "no"}
+{"id": "snli-val-05503", "text": "Source: A group of people gather on a outdoor patio.\nClaim: Strangers meet together outside.", "answer": "no"}
+{"id": "snli-val-03412", "text": "Source: Two people are surfing in the ocean.\nClaim: There are people outside.", "answer": "yes"}
+{"id": "snli-val-04853", "text": "Source: Many women shoppers walking on suburban street.\nClaim: people are sleeping on beds", "answer": "no"}
+{"id": "snli-val-05198", "text": "Source: A person is reaching up to touch the middle light fixture hanging from a ceiling.\nClaim: She is changing the lightbulb", "answer": "no"}
+{"id": "snli-val-06511", "text": "Source: While some people look in the barn, others walk on the bridge and some are enjoying cooling off in the water by the beach.\nClaim: Some people are outside.", "answer": "yes"}
+{"id": "snli-val-00551", "text": "Source: A man and women are dancing together on the street.\nClaim: A man and woman are dancing together.", "answer": "yes"}
+{"id": "snli-val-03472", "text": "Source: The side of a building next to a church is painted with a brightly colored Coca-Cola sign.\nClaim: The owner of a building is leasing out advertising space.", "answer": "no"}
+{"id": "snli-val-05322", "text": "Source: A little boy smiles while playing in the dirt.\nClaim: A funny person smiling", "answer": "no"}
+{"id": "snli-val-05971", "text": "Source: Two females and one male looking at various merchandise.\nClaim: A family is window shopping together.", "answer": "no"}
+{"id": "snli-val-00425", "text": "Source: A man plays the french horn as his pianist plays the supporting melody on stage.\nClaim: A man and his pianist are performing their final tribute to Zelda.", "answer": "no"}
+{"id": "snli-val-00108", "text": "Source: A man with a shopping cart is studying the shelves in a supermarket aisle.\nClaim: The man is trying to pick out what cereal to choose.", "answer": "no"}
+{"id": "snli-val-03858", "text": "Source: A middle-aged man in a gray t-shirt and brown pants sitting on his bed reading a flyer-like paper.\nClaim: A man is sleeping on his bed.", "answer": "no"}
+{"id": "snli-val-01679", "text": "Source: A US Air-force member is handing off a little girl and her toy unicorn to a local citizen.\nClaim: A marine is dancing with kids and their toys.", "answer": "no"}
+{"id": "snli-val-06557", "text": "Source: Three people wearing black chatting on a street corner.\nClaim: Five guys are eating burgers on a street corner.", "answer": "no"}
+{"id": "snli-val-02571", "text": "Source: A young child brushes his or her teeth while holding a remote.\nClaim: The young boy is multi-tasking.", "answer": "yes"}
+{"id": "snli-val-03910", "text": "Source: A race car speeds away while a man covers his ears.\nClaim: There are no cars", "answer": "no"}
+{"id": "snli-val-04589", "text": "Source: A man in a white shirt riding a bike down the pavement.\nClaim: The man is working.", "answer": "no"}
+{"id": "snli-val-05469", "text": "Source: Young boy in swimsuit plays in sprinklers outside\nClaim: A child outside in water.", "answer": "yes"}
+{"id": "snli-val-08682", "text": "Source: People riding an old looking trolley.\nClaim: The trolley makes a rickety noise while moving.", "answer": "no"}
+{"id": "snli-val-05392", "text": "Source: Mountain biking in a forest during the early fall.\nClaim: Riding a unicycle through a lumber mill.", "answer": "no"}
+{"id": "snli-val-05169", "text": "Source: A race car driver leaps from a burning car.\nClaim: A race car driver escaping danger.", "answer": "yes"}
+{"id": "snli-val-02632", "text": "Source: A woman sitting on a bright blue bench looks up from her book.\nClaim: The woman is relaxed.", "answer": "no"}
+{"id": "snli-val-02192", "text": "Source: Two men in uniforms are in soccer field behind a line waiting to play.\nClaim: two men waiting for the bus", "answer": "no"}
+{"id": "snli-val-00479", "text": "Source: Three girls are standing together in a room, one is listening, one is writing on a wall and the third is talking to them.\nClaim: The girls are indoors.", "answer": "yes"}
+{"id": "snli-val-00488", "text": "Source: A woman is looking into a mirror, brushing her hair.\nClaim: The woman is taking a shower.", "answer": "no"}
+{"id": "snli-val-03307", "text": "Source: A skateboarder is performing a trick in the air.\nClaim: The skateboarder has experience riding a skateboard", "answer": "yes"}
+{"id": "snli-val-04178", "text": "Source: A young man moving aside to let a young woman pass by.\nClaim: A man pushes a woman and runs past her.", "answer": "no"}
+{"id": "snli-val-06866", "text": "Source: This man holds a teddy bear by the nostrils with one hand, and a microphone in the other.\nClaim: A man is juggling a teddy bear and a microphone in the air", "answer": "no"}
+{"id": "snli-val-08559", "text": "Source: A woman with a beautiful dress and matching umbrella is walking down the street carrying a purse on her arm.\nClaim: The woman is not carrying an umbrella.", "answer": "no"}
+{"id": "snli-val-00342", "text": "Source: A boy in overalls blows bubbles.\nClaim: A boy in overalls is playing with bubbles outside.", "answer": "no"}
+{"id": "snli-val-02717", "text": "Source: A man wearing glasses is vacuuming an architects model.\nClaim: There is a man vaucuming", "answer": "yes"}
+{"id": "snli-val-02664", "text": "Source: A young girl with long brown hair is brushing her teeth.\nClaim: A girl has a green toothbrush.", "answer": "no"}
+{"id": "snli-val-07817", "text": "Source: Three adult bystanders and one child looking up toward the sky while standing on the sidewalk.\nClaim: Four people are looking at the sky.", "answer": "yes"}
+{"id": "snli-val-05796", "text": "Source: Two girls slide down the air-filled slide.\nClaim: The people are sliding.", "answer": "yes"}
+{"id": "snli-val-09635", "text": "Source: Two guys dressed for hockey and are raising there arms in the air.\nClaim: Two guys are dressed for hockey.", "answer": "yes"}
+{"id": "snli-val-04284", "text": "Source: A person wearing a helmet and riding suit is riding a four wheeler on a dusty plot of land.\nClaim: A person is riding a four wheeler on a plot of land.", "answer": "yes"}
+{"id": "snli-val-06744", "text": "Source: A man dressed entirely orange is taking a photo of a man sitting, there is a big group of people sitting nearby.\nClaim: The man is wearing red.", "answer": "no"}
+{"id": "snli-val-00265", "text": "Source: A man is a safety suit walking outside while another man in a dark suit walks into a building.\nClaim: Men are walking in different directions.", "answer": "yes"}
+{"id": "snli-val-08149", "text": "Source: A woman dressed as Snow White walks with other girls in costume down a street.\nClaim: A lady is about to attend a Halloween party.", "answer": "no"}
+{"id": "snli-val-00994", "text": "Source: A crowd on a city street watches a man flipping in the air.\nClaim: The man is doing tricks.", "answer": "yes"}
+{"id": "snli-val-04868", "text": "Source: A rescue diver just getting out of the dirty water.\nClaim: The rescue diver is diving into the clear water.", "answer": "no"}
+{"id": "snli-val-04057", "text": "Source: A blond-haired lady with a gray tank top and jeans is holding her phone while she puts her other hand through her hair while a dark-haired lady walks next to her.\nClaim: Two people are sliding down a hill on their bottoms.", "answer": "no"}
+{"id": "snli-val-02457", "text": "Source: A group of people sit before a campfire.\nClaim: They are making smores", "answer": "no"}
+{"id": "snli-val-03531", "text": "Source: An elderly woman wearing a flower printed apron with a pink colored shirt is cooking inside her kitchen.\nClaim: A man is eating food", "answer": "no"}
+{"id": "snli-val-05640", "text": "Source: Three children are in the process of jumping into a pool in what appears to be a suburban backyard.\nClaim: The children are in motion.", "answer": "yes"}
+{"id": "snli-val-02166", "text": "Source: People shopping at the marketplace.\nClaim: A woman is swimming in the ocean.", "answer": "no"}
+{"id": "snli-val-06048", "text": "Source: Five people are in a swimming pool 3 ft. deep while there is a child on the side with blue shorts on and read floaties getting ready to jump in.\nClaim: A child is learning to swim.", "answer": "no"}
+{"id": "snli-val-07970", "text": "Source: The little dog walking on the grass has a red bow in its hair.\nClaim: The dog is walking on the grass.", "answer": "yes"}
+{"id": "snli-val-08305", "text": "Source: Three different women having fun with a toy in the living-room.\nClaim: Three women play with their children's leftover Christmas toys.", "answer": "no"}
+{"id": "snli-val-07485", "text": "Source: A woman in a blue dress is leaning on a wall with graffiti painted on it.\nClaim: The woman in a crowded city", "answer": "no"}
+{"id": "snli-val-08445", "text": "Source: A group of people are sitting at a table having a meal.\nClaim: A group of people are standing around waiting to be seated at a restaurant.", "answer": "no"}
+{"id": "snli-val-02586", "text": "Source: A man with glasses in a brown shirt talking while a man with glasses in a gray shirt listens.\nClaim: Two men in a canoe are about to tip it over.", "answer": "no"}
+{"id": "snli-val-00220", "text": "Source: A group of people sit on benches at a park outside a building.\nClaim: The people wait for the bus to come.", "answer": "no"}
+{"id": "snli-val-06984", "text": "Source: A woman in a green blouse and black skirt sitting on a bench in front of an elephant model.\nClaim: The woman is wading into the water.", "answer": "no"}
+{"id": "snli-val-01847", "text": "Source: A youth is kicking a soccer ball in an empty brick area.\nClaim: A funny human kicking.", "answer": "no"}
+{"id": "snli-val-01626", "text": "Source: Three young women pose for the camera at a parade.\nClaim: Three young women are dressed for the parade.", "answer": "yes"}
+{"id": "snli-val-03416", "text": "Source: An older man wearing glasses, striped shirt and green jacket carries a bouquet of flowers down a street.\nClaim: An old man walks outdoors.", "answer": "yes"}
+{"id": "snli-val-03290", "text": "Source: a person cooking on a fire while a small child watches.\nClaim: A person makes a pancake while a child watches.", "answer": "no"}
+{"id": "snli-val-03882", "text": "Source: A baby with star shades on.\nClaim: A baby without glasses.", "answer": "no"}
+{"id": "snli-val-06814", "text": "Source: A boy in a red shirt and a boy in a yellow shirt are jumping on a trampoline outside.\nClaim: The boys are outside.", "answer": "yes"}
+{"id": "snli-val-09371", "text": "Source: Two young men play trumpet in traditional mariachi dress.\nClaim: Two humans are playing instruments.", "answer": "yes"}
+{"id": "snli-val-08426", "text": "Source: Three women and a man interacting on the street.\nClaim: A group of people are standing on the street.", "answer": "yes"}
+{"id": "snli-val-02208", "text": "Source: A large amount of persons flying kites in a park.\nClaim: a lot of kids are dlying kites on easter.", "answer": "no"}
+{"id": "snli-val-00822", "text": "Source: A woman wearing gray pants, a white blouse and a black vest is jumping with one hand in the air as she goes through an indoor stadium.\nClaim: The girl wearing a dress skips down the sidewalk.", "answer": "no"}

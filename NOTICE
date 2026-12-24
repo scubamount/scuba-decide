@@ -1,0 +1,9 @@
+Scuba Decide
+Copyright 2026 scubamount
+
+The sentence pairs in examples/claims.jsonl and examples/claims-new.jsonl are
+not under the Apache License. They come from the Stanford Natural Language
+Inference (SNLI) corpus by Samuel R. Bowman, Gabor Angeli, Christopher Potts
+and Christopher D. Manning, and are used under the Creative Commons
+Attribution-ShareAlike 4.0 International License. examples/README.md says
+where they come from and what was changed.
