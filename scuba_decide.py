@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scuba Decide: small decisions from your own model, with a measured limit on wrong answers.
+"""Scuba Decide: small decisions from an AI model, with a measured limit on wrong answers.
 
 ask      one question about one text: a probability for each answer, and "not measured"
 measure  your examples with their right answers: finds the cutoffs that keep your limit

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scuba-decide"
-description = "Small decisions from your own model, with a measured limit on wrong answers"
+description = "Small decisions from an AI model, with a measured limit on wrong answers"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]

@@ -1,6 +1,6 @@
 # Scuba Decide
 
-> Small decisions from a model that the person chose, with a measured limit on wrong answers. One Python file, 3.9 or newer, no other package. It has no model of its own and no default address.
+> Small decisions from a model that the person chose, with a measured limit on wrong answers. One Python file, 3.9 or newer, no other package. The person names the model and the address. There is no default.
 
 ## Before you start
 
