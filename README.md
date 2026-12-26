@@ -2,12 +2,12 @@
 
 # Scuba Decide
 
-Scuba Decide gets small decisions from your own AI model, and says `check` when the model should not decide alone.
+Scuba Decide gets small decisions from an AI model, and says `check` when the model should not decide alone.
 
 "Does this source support the claim?" "Is this mail a complaint?" A chat model answers every time, and you can not see when it is guessing. Scuba Decide finds that out with examples of yours:
 
 1. You give it texts with the right answers, and a limit, for example 5 wrong in 100.
-2. It asks your model about each text and sets the cutoffs that keep the limit on average.
+2. It asks the model about each text and sets the cutoffs that keep the limit on average.
 3. For a new text it says `yes`, `no` or `check`. `check` means: ask a person or a bigger model.
 
 With a [model of 2.2 GB](#models) and 300 examples, four new pairs came out like this:
@@ -23,9 +23,9 @@ Of 200 new pairs it got 167 right and 12 wrong, and handed 21 back. That is 6 wr
 
 It is one Python file for Python 3.9 or newer and needs no other package.
 
-## Bring your own model
+## Pick a model
 
-Scuba Decide brings no model and prefers none. Name the server that you already run or rent, and a model on it:
+Scuba Decide works with the model you pick. Name the server and a model on it:
 
 ```sh
 uv tool install git+https://github.com/scubamount/scuba-decide
@@ -149,13 +149,13 @@ A server that is down, a reply that makes no sense or a wrong key ends with 2 an
 
 ## For agents
 
-An agent can hand its small decisions to your model over MCP. In Claude Code:
+An agent can hand its small decisions to a model over MCP. In Claude Code:
 
 ```sh
 claude mcp add scuba-decide -e SCUBA_DECIDE_URL=http://127.0.0.1:8080/v1 -- scuba-decide mcp "$PWD/claims.json"
 ```
 
-If the server wants a key, start Claude Code in a shell where `SCUBA_DECIDE_KEY` is set. Do not put the key into this command. If the name of your model is a path, add `-e SCUBA_DECIDE_MODEL=` with the whole path, because `claims.json` holds only its last part.
+If the server wants a key, start Claude Code in a shell where `SCUBA_DECIDE_KEY` is set. Do not put the key into this command. If the name of the model is a path, add `-e SCUBA_DECIDE_MODEL=` with the whole path, because `claims.json` holds only its last part.
 
 The agent gets three tools: `list_measured`, `decide` and `ask`. Their descriptions tell the agent that `check` is neither yes nor no, and that `not measured` is only a hint. [llms.txt](llms.txt) has the short form of this page for agents.
 
