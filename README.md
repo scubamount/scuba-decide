@@ -1,5 +1,4 @@
-<a href="https://scubalabs.pages.dev/"><img src="docs/header.png" width="1280" alt="Scuba Decide: Yes, no, or ask you"></a>
-
+<a href="https://scubalabs.pages.dev/"><img src="docs/header.png" width="1280" alt="Scuba Decide: Yes, no, or ask you. A single orange figure raises a hand beside a group in grey."></a>
 # Scuba Decide
 
 Scuba Decide uses labeled examples to decide when to return a model’s answer and when to flag it for review. For a question like “Does this source support the claim?” or “Is this email a complaint?”, the result is `yes`, `no` or `check`.
@@ -19,19 +18,37 @@ Scuba Decide uses labeled examples to decide when to return a model’s answer a
 
 The [error target](#what-the-measurement-promises) applies on average across repeated measurements for each true class. It counts all cases in that class, including those sent to review. It does not bound the error rate among returned answers alone.
 
-It is one Python file for Python 3.9 or newer and needs no other package.
+## Install
 
-## Pick a model
-
-Scuba Decide works with the model you pick. Name the server and a model on it:
+With [uv](https://docs.astral.sh/uv/) and Git:
 
 ```sh
 uv tool install git+https://github.com/scubamount/scuba-decide
-export SCUBA_DECIDE_URL=http://127.0.0.1:8080/v1
-export SCUBA_DECIDE_MODEL=the-name-on-your-server
+scuba-decide --version
 ```
 
-The first line needs [uv](https://docs.astral.sh/uv/). pipx works too, or `python3 scuba_decide.py` in a copy of this repository. If you do not know the name of the model, leave it out: `scuba-decide ask` then lists the names on your server.
+If your shell cannot find the command, add the directory printed by `uv tool dir --bin` to your `PATH`. On an Apple silicon Mac with Blood 0.0.23 and the command line tools, the installer builds the [native command](#run-it-without-python). Otherwise it installs the Python command. You can also run `python3 scuba_decide.py` from a copy of this repository with Python 3.9 or newer and no other packages.
+
+## Pick a model
+
+Scuba Decide includes no model. To see what it did without running one, [count the saved answers](https://scubalabs.pages.dev/research/answer-or-review/#recount). To ask a new question you need a running chat server.
+
+**Without an account on an Apple silicon Mac:** install [oMLX](https://github.com/jundot/omlx#quickstart). In its dashboard download `alan13367/LFM3-1.7B-oQ8e` (about 1.8 GB) and start the server. All three [model downloads](#models) are public. For d1-2B, see the [extra setup for chat](examples/README.md#repeat-the-table).
+
+Use the address shown by the server. This example uses the default oMLX port:
+
+```sh
+export SCUBA_DECIDE_URL=http://127.0.0.1:8000/v1
+export SCUBA_DECIDE_MODEL=LFM3-1.7B-oQ8e
+```
+
+If you don't know the model name, run this with the server address set:
+
+```sh
+echo "Example" | scuba-decide ask --model "" -q "Is this a complaint?"
+```
+
+It lists up to 12 names on standard error and exits with code 2, without sending the example. Copy one name exactly into `SCUBA_DECIDE_MODEL`. If the server lists no models, load one first. If you see `The server does not answer (ConnectionRefusedError)`, start the server or check the port. With no address, the command asks for `SCUBA_DECIDE_URL`. None of these errors gives an answer.
 
 Your texts go to this address and to no other. If the server wants a key, put it into `SCUBA_DECIDE_KEY`. There is no option for the key, because other programs can read the options of a command.
 
@@ -210,8 +227,39 @@ The pairs are short English sentences. Other texts and other questions can come 
 - A small change to a model can pass as the same model, for example another compression of it. With `--votes` only the name is compared.
 - The examples come from a [public collection](examples/README.md) of 2015. A model may have seen them in its training, and then it looks better here than on your texts.
 
+## Run it without Python
+
+To build the same five commands directly with Blood 0.0.23 and the command line tools on a Mac:
+
+```sh
+(cd native && blood build decide.main -o ../scuba-decide)
+echo "Where is my parcel?" | ./scuba-decide ask -q 'Is it a complaint?'
+```
+
+It uses the computer's curl and ICU libraries. Both commands read the same measurement files. The installer also keeps the Python module, so `python -m scuba_decide` works inside the installation environment.
+
+On a Mac with an M4 Pro a little server on the same computer gave the answers at once. These are milliseconds from starting the command until it ended, the middle of seven pairs, taking turns going first. The load average was 24.2.
+
+| Command | Python 3.15.3 | Blood |
+|---|---:|---:|
+| `--version` | 67.49 | 4.51 |
+| `ask`, three requests | 68.28 | 9.97 |
+| `decide`, three requests | 67.81 | 9.85 |
+| `measure`, 70 texts | 156.24 | 98.56 |
+| `test`, 70 texts | 120.25 | 48.66 |
+
+This saves time starting the program. It does not make your model think faster. Run `python3 native/compare.py ./scuba-decide` for the command tests. Add `--generated` to compare requests, output, exit codes and files on 64 generated data sets, or `--times` to repeat the timings. The recorded time can differ. The check reads both measurements with Python and verifies their seals before comparing the rest.
+
+## What changed in 1.0.1
+
+- Decide asks for the answer first, so a reasoning model can return a letter through Model Mesh. If the server lists no models, Decide tells you to load one.
+- If a server sends `true` or `false` instead of a log probability, Decide reports an error rather than trusting the answer.
+- On Apple silicon, the installer builds a native command when Blood is available. The Python command still works without Blood.
+
 ## Licence
 
 [Apache-2.0](LICENSE) for the program. The sentence pairs in `examples/` are from the Stanford Natural Language Inference corpus, [CC BY-SA 4.0](examples/README.md). Scuba Decide is not affiliated with the makers of the servers and models on this page.
 
 Part of [Scuba Labs](https://scubalabs.pages.dev/).
+
+The code is open under the Apache License 2.0. The Scuba Labs name, signs, pictures, films and design are not part of that license.

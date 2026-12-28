@@ -27,13 +27,14 @@ import urllib.request
 from collections import Counter, namedtuple
 from fractions import Fraction
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 CHECK, NOT_MEASURED = "check", "not measured"
 LETTERS = "ABCDEFGHIJ"
 LITTLE = 0.1  # when the letters get less of the probability than this, the reply is no answer
 CONTROL = "The shop opened at nine, as on every other day. It had rained in the night."
-QUIET = ({}, {"chat_template_kwargs": {"enable_thinking": False}}, {"reasoning_effort": "none"})
+# A gateway can reject a reasoning-only first token before we get to see it.
+QUIET = ({"chat_template_kwargs": {"enable_thinking": False}}, {}, {"reasoning_effort": "none"})
 THINKS = "thinking aloud"
 # a letter as one token: "A", " A", "(A", "A." and the marks that some servers print for a space
 LETTER = re.compile("[\\W_\u0120\u010a]*([A-J])[\\W_]*")
@@ -76,7 +77,10 @@ class Server:
 
     def models(self):
         try:
-            return ", ".join(str(entry["id"]) for entry in self.call("/models")["data"][:12])
+            names = ", ".join(str(entry["id"]) for entry in self.call("/models")["data"][:12])
+            if not names:
+                raise Problem("The server lists no models. Load a chat model on the server, then try again.")
+            return names
         except (Refused, KeyError, TypeError):
             return "no list of models"
 
@@ -140,7 +144,11 @@ class Server:
                 return [[said, 0.0]]
             if not listed:
                 raise Refused("The reply has no logprobs.")
-            tokens = [[str(one["token"]), float(one["logprob"])] for one in listed[0].get("top_logprobs") or []]
+            tokens = []
+            for one in listed[0].get("top_logprobs") or []:
+                if isinstance(one["logprob"], bool):
+                    raise ValueError
+                tokens.append([str(one["token"]), float(one["logprob"])])
             if not tokens or len(tokens) == 1 and tokens[0][1] < -0.01:  # 0.55 would look like 1
                 raise Refused("The reply has logprobs for one token only.")
         except (KeyError, IndexError, TypeError, ValueError, AttributeError):
@@ -209,7 +217,7 @@ def ask(server, text, question, answers, way):
 
 
 def find_way(server, question, answers, votes):
-    """The plainest request that the server takes and that the model answers with a letter."""
+    """Find a request the server takes and the model answers with a letter."""
     rather = refused = None
     for quiet in QUIET:
         for top in (0,) if votes else (20, 10, 5):  # not every server lists twenty tokens

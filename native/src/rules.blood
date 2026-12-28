@@ -1,0 +1,98 @@
+namespace decide
+
+struct Rule {
+    q: Question, model: str, served: str, way: Way,
+    cut: Cutoffs, control: Vec<Token>, record: std.json.Value
+}
+
+fn array_text(items: Vec<str>) -> str { "[${std.text.join(items, ", ")}]" }
+fn strings(items: Vec<str>) -> str { array_text(items.map { item => quote(item) }) }
+fn names_repr(items: Vec<str>) -> str needs { Platform } { array_text(items.map { item => repr(item) }) }
+fn by_answer(answers: Vec<str>, values: Vec<str>) -> str {
+    let parts = Vec.new<str>()
+    for i in 0..answers.len() { parts.push("${quote(answers[i])}: ${values[i]}") }
+    "{${std.text.join(parts, ", ")}}"
+}
+fn probabilities(answers: Vec<str>, p: Vec<f64>) -> str {
+    if p.is_empty() { return "null" }
+    by_answer(answers, p.map { n => number(n) })
+}
+fn seal(q: Question, record: std.json.Value) -> str {
+    let asked = Vec.new<str>()
+    for i in 0..q.answers.len() { asked.push(prompt(CONTROL, q, i)) }
+    let fields = std.json.object()
+    if record is .Object { keys, values } {
+        for i in 0..keys.len() { if keys[i] != "seal" { fields.push(keys[i],values[i]) } }
+    }
+    let canonical = "[${strings(asked)}, ${stringify(fields.finish(),true,true)}]"
+    let digest = std.crypto.sha256(canonical)
+    let hex = ""
+    for i in 0..8 { hex.push(std.text.fmt_hex_u64(digest[i].to_u64(), 2)) }
+    hex
+}
+fn field(v: std.json.Value, name: str) -> str {
+    let .Some(x) = v.get_view(name) else { return "" }
+    x.as_str() ?? ""
+}
+fn integer(v: std.json.Value, name: str) -> u64 {
+    let .Some(x) = v.get_view(name) else { return 0 }
+    x.as_u64() ?? 0
+}
+fn rule_from(move v: std.json.Value) -> Option<Rule> {
+    let answers = v.get_view("answers")?
+    let scores = v.get_view("cutoffs")?
+    let sizes = v.get_view("length")?
+    let tokens = v.get_view("control")?
+    let way = v.get_view("way")?
+    let model = v.get_view("model")?.as_str()?
+    let served = v.get_view("served")?.as_str()?
+    let text = v.get_view("question")?.as_str()?
+    for name in ["seal", "of_100_texts", "examples", "date"] { if v.get_view(name).is_none() { return .None } }
+    if !answers.is_array() || answers.len() < 2 || answers.len() > 10 || !scores.is_object() || scores.len() != answers.len() || sizes.len() != 2 || !tokens.is_array() { return .None }
+    let names = Vec.new<str>()
+    let limits = Vec.new<f64>()
+    for i in 0..answers.len() {
+        let name = answers.at_view(i)?.as_str()?
+        let cut = scores.get_view(name)?.as_f64()?
+        if !(cut >= 0.0 && cut <= 1.0) || names.contains(name) { return .None }
+        names.push(move name)
+        limits.push(cut)
+    }
+    let sample = Vec.new<Token>()
+    for i in 0..tokens.len() {
+        let token = tokens.at_view(i)?
+        sample.push(Token { text: token.at_view(0)?.as_str()?, logprob: token.at_view(1)?.as_f64()? })
+    }
+    let quiet = if way.get_view("chat_template_kwargs").is_some() { 1u64 } else if way.get_view("reasoning_effort").is_some() { 2u64 } else { 0u64 }
+    let votes = if way.get_view("votes") is .Some(val) { val.as_i64()? } else { 0i64 }
+    let method = Way { top: integer(way,"top_logprobs"), votes, quiet }
+    let cut = Cutoffs { scores: move limits, low: sizes.at_view(0)?.as_u64()?, high: sizes.at_view(1)?.as_u64()? }
+    .Some(Rule { q: Question { text: move text, answers: move names }, model: move model, served: move served, way: move method,
+                 cut: move cut, control: move sample, record: move v })
+}
+fn load(path: str, name: str) -> Rule needs { std.sys.Fs, std.sys.Stdio, Platform } fails { Problem } {
+    let raw = read_file(path,name)?
+    let value = parse(raw) ?? std.json.Value.Null
+    let .Some(rule) = rule_from(move value) else { fail Problem { message: "$path is not a measurement of Scuba Decide." } }
+    if field(rule.record,"seal") != seal(rule.q, rule.record) {
+        fail Problem { message: "The file or the words around the text changed after the measurement. Measure again." }
+    }
+    rule
+}
+fn expect(args: Options, rule: Rule) needs { Platform } fails { Problem } {
+    let model = last_part(args.model)
+    if !model.is_empty() && model != rule.model { fail Problem { message: "The model changed: measured with ${repr(rule.model)}, now ${repr(model)}. Measure again." } }
+    if !args.question.is_empty() && args.question != rule.q.text { fail Problem { message: "The question changed: measured with ${repr(rule.q.text)}, now ${repr(args.question)}. Measure again." } }
+    if !args.answers.is_empty() && args.answers != rule.q.answers { fail Problem { message: "The answers changed: measured with ${names_repr(rule.q.answers)}, now ${names_repr(args.answers)}. Measure again." } }
+    let votes = round_up(args.votes,rule.q.answers.len())
+    if votes != 0 && votes != rule.way.votes { fail Problem { message: "The votes changed: measured with ${rule.way.votes}, now $votes. Measure again." } }
+}
+fn measured(args: Options, rule: Rule) -> Server needs { Platform } fails { Problem } {
+    let server = connect(args, if last_part(args.model) == rule.model { args.model.clone() } else { rule.model.clone() })?
+    server.served = .Some(rule.served.clone())
+    let sample = control(mut server,rule.q,rule.way)?
+    if !same_model(rule.control,sample) {
+        fail Problem { message: "Another model answers under the name ${rule.model}: its reply to the control text is another. Measure again." }
+    }
+    server
+}

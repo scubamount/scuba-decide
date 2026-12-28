@@ -1,0 +1,121 @@
+namespace decide
+
+const CHECK_NOTE: str = "\"check\" means that the measured limit on wrong answers allows no answer here. Decide it yourself, ask a bigger model or ask the person. Never read \"check\" as yes or no."
+const ASK_NOTE: str = "\"not measured\" means that nobody has counted how often this model is wrong on this question. The probabilities are a hint and no answer."
+fn tools(names: Vec<str>) -> str {
+    let text = r#"{"type": "string", "description": "The text to judge. It goes to the model that the person chose."}"#
+    let list = r#"{"name": "list_measured", "description": "The questions that were measured, each with its name, answers, limit and test result.", "inputSchema": {"type": "object", "properties": {}, "required": []}}"#
+    let ask_desc = quote("Ask any question about a text. Gives a probability for each answer. $ASK_NOTE")
+    let ask_schema = r#""question": {"type": "string"}, "answers": {"type": "array", "items": {"type": "string"}, "description": "The allowed answers. Without them: yes and no."}}, "required": ["text", "question"]}}"#
+    let all = "{\"tools\": [$list, {\"name\": \"ask\", \"description\": $ask_desc, \"inputSchema\": {\"type\": \"object\", \"properties\": {\"text\": $text, $ask_schema"
+    if !names.is_empty() {
+        let desc = quote("Answer a measured question about a text. Gives one of its answers or check. $CHECK_NOTE")
+        all.push(", {\"name\": \"decide\", \"description\": $desc, \"inputSchema\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\", \"enum\": ${strings(names)}}, \"text\": $text}, \"required\": [\"name\", \"text\"]}}")
+    }
+    all.push("]}")
+    all
+}
+fn listed(rules: Map<str,Rule>) -> str {
+    let rows = Vec.new<str>()
+    for name in rules.keys_view() {
+        let .Some(rule) = rules.get_view(name) else { continue }
+        let line = "{\"name\": ${std.json.encode(name)}"
+        for key in ["question", "answers", "limit", "of_100_texts", "examples", "model", "date"] {
+            if rule.record.get_view(key) is .Some(v) { line.push(", ${quote(key)}: ${stringify(v,false,false)}") }
+        }
+        line.push("}")
+        rows.push(move line)
+    }
+    array_text(rows)
+}
+fn given_text(given: std.json.Value, key: str) -> str needs { Platform } {
+    let .Some(item) = given.get_view(key) else { return "" }
+    if query_truth(item) { answer_string(item) } else { "" }
+}
+fn use_tool(args: Options, rules: Map<str,Rule>, names: Vec<str>, params: std.json.Value) -> str needs { Platform } fails { Problem } {
+    let name = field(params,"name")
+    if name == "list_measured" { return listed(rules) }
+    let given = params.get("arguments") ?? std.json.Value.Null
+    if query_truth(given) && !given.is_object() { fail Problem { message: "A bug: AttributeError" } }
+    let text = given_text(given,"text")
+    let question = strip(given_text(given,"question"))
+    let result = if name == "decide" && rules.contains(field(given,"name")) {
+        let .Some(rule) = rules.get_view(field(given,"name")) else { fail Problem { message: "A bug: KeyError" } }
+        result_json(predict(args,clean(text)?,rule)?,rule.q)
+    } else if name == "ask" && !question.is_empty() {
+        let model = args.model.clone()
+        if model.is_empty() && !names.is_empty() {
+            model = rules.values_view()[0].model.clone()
+            for rule in rules.values_view() { if rule.model != model { model = ""; break } }
+        }
+        let answers: Vec<str> = ["yes", "no"]
+        if given.get_view("answers") is .Some(v) && query_truth(v) {
+            answers.clear()
+            if v is .List(items) { for i in 0..items.len() { answers.push(answer_string(items[i])) } }
+        }
+        let cleaned = clean(text)?
+        let q = Question { text: move question, answers: check_answers(answers)? }
+        result_json(ask_once(args,cleaned,q,model)?,q)
+    } else {
+        let choices = if names.is_empty() { "none" } else { std.text.join(names,", ") }
+        fail Problem { message: "Use list_measured, ask with a question, or decide with one of these names: $choices." }
+    }
+    stringify(parse(result)?,false,false)
+}
+fn respond(args: Options, rules: Map<str,Rule>, names: Vec<str>, line: str) needs { std.sys.Stdio, Platform } {
+    let msg = parse(line) ?? std.json.Value.Null
+    let params = msg.get("params") ?? std.json.Value.Null
+    if !msg.is_object() || (query_truth(params) && !params.is_object()) {
+        out("{\"jsonrpc\": \"2.0\", \"id\": null, \"error\": {\"code\": -32700, \"message\": \"This is no JSON message.\"}}\n")
+        return
+    }
+    let .Some(id) = msg.get_view("id") else { return }
+    let .Some(method) = msg.get_view("method") else { return }
+    if id.is_null() || method.is_null() { return }
+    let start = "{\"jsonrpc\": \"2.0\", \"id\": ${stringify(id,true,false)}, "
+    let name = method.as_str() ?? ""
+    let result = if name == "initialize" {
+        let version = field(params,"protocolVersion")
+        if version != "2024-11-05" && version != "2025-03-26" && version != "2025-06-18" { version = "2025-11-25" }
+        let note = quote("$CHECK_NOTE $ASK_NOTE An error is no answer.")
+        "{\"protocolVersion\": \"$version\", \"capabilities\": {\"tools\": {}}, \"serverInfo\": {\"name\": \"scuba-decide\", \"version\": \"1.0.1\"}, \"instructions\": $note}"
+    } else if name == "ping" { "{}" }
+    else if name == "tools/list" { tools(names) }
+    else if name == "tools/call" {
+        let failed = false
+        let said = try { use_tool(args,rules,names,params)? } catch { Problem { message, .. } => { failed = true; "No answer. $message" } }
+        "{\"content\": [{\"type\": \"text\", \"text\": ${quote(said)}}], \"isError\": $failed}"
+    } else {
+        out("${start}\"error\": {\"code\": -32601, \"message\": \"Unknown method\"}}\n")
+        return
+    }
+    out("${start}\"result\": $result}\n")
+}
+fn serve(args: Options) needs { std.sys.Fs, std.sys.Stdio, Platform } fails { Problem } {
+    let rules = Map.new<str,Rule>()
+    let names = Vec.new<str>()
+    for path in args.paths {
+        let pieces = path.split("/")
+        let base = pieces[pieces.len()-1]
+        let end = base.len()
+        for i in 1..base.len() { if base.byte(i) == 46 { end = i } }
+        let name = base[0..end].clone()
+        let rule = load(path,path)?
+        if rules.contains(name) { fail Problem { message: "Two measurements have the same name. An agent could not tell them apart." } }
+        names.push(name.clone())
+        rules.insert(move name,move rule)
+    }
+    names.sort()
+    let line = std.bytes.Bytes.new()
+    let chunk = std.bytes.Bytes.new()
+    while true {
+        chunk.clear()
+        let count = std.sys.Stdio.read_in(mut chunk) ?? 0
+        if count == 0 { break }
+        for b in chunk.view_of() {
+            if b == 10 { respond(args,rules,names,line.to_str() ?? ""); line.clear() }
+            else { line.push_byte(b) }
+        }
+    }
+    if !line.is_empty() { respond(args,rules,names,line.to_str() ?? "") }
+}

@@ -10,11 +10,8 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.9"
 dependencies = []
-dynamic = ["version"]
+dynamic = ["version", "scripts"]
 keywords = ["llm", "classification", "conformal prediction", "logprobs", "mcp", "agents"]
-
-[project.scripts]
-scuba-decide = "scuba_decide:main"
 
 [project.urls]
 Source = "https://github.com/scubamount/scuba-decide"

@@ -1,0 +1,236 @@
+namespace decide
+
+struct Row { text: str, right: u64 }
+struct Facts { order_changed: u64, no_letter: u64, seconds: f64 }
+struct FirstRow { line: u64, right: u64 }
+
+// Python's str() leaves a top-level string unquoted, but uses repr() inside containers.
+fn answer_string(v: std.json.Value) -> str needs { Platform } {
+    if v is .Str(s) { return s.clone() }
+    answer_repr(v)
+}
+
+fn answer_repr(v: std.json.Value) -> str needs { Platform } {
+    match v {
+        .Null => "None",
+        .Bool { value } => if value { "True" } else { "False" },
+        .Str { value } => repr(value),
+        .Number { value } => {
+            let s = value.text.clone()
+            if s == "-0" { return "0" }
+            if !s.contains(".") && !s.contains("e") && !s.contains("E") { return s }
+            match v.as_f64() {
+                .Some(n) => {
+                    let digits = number(n)
+                    if !digits.contains(".") && !digits.contains("e") { digits.push(".0") }
+                    digits
+                },
+                .None => if s.starts_with("-") { "-inf" } else { "inf" },
+            }
+        },
+        .List { items } => {
+            let result = "["
+            for i in 0u64..items.len() {
+                if i > 0 { result.push(", ") }
+                result.push(answer_repr(items.get(i)))
+            }
+            result.push("]")
+            result
+        },
+        .Object { keys, values } => {
+            let members: std.Map<str, u64> = std.Map.new()
+            for i in 0u64..keys.len() { members.insert_str_view(keys.get(i), i) }
+            let result = "{"
+            for i in 0u64..members.len() {
+                if i > 0 { result.push(", ") }
+                result.push(repr(members.keys_view()[i]))
+                result.push(": ")
+                result.push(answer_repr(values.get(members.values_view()[i])))
+            }
+            result.push("}")
+            result
+        },
+    }
+}
+
+fn missing_fields(line: u64) -> Problem {
+    Problem { message: "Line ${line} of the examples does not have a \"text\" and an \"answer\"." }
+}
+
+fn add_example(mut rows: Vec<Row>, mut seen: std.Map<str, FirstRow>, names: std.Map<str, u64>,
+               answers: Vec<str>, line: u64, raw: str, answer: str) needs { Platform } fails { Problem } {
+    let text = try { clean(raw)? } catch { Problem { .. } => fail missing_fields(line) }
+    let right = match names.lookup_str(fold(strip(answer))) {
+        .Some(index) => index,
+        .None => {
+            let choices = std.text.join(answers, ", ")
+            fail Problem { message: "Line ${line} of the examples: the \"answer\" must be one of ${choices}." }
+        },
+    }
+    let slot = seen.ensure(collapse(text), FirstRow { line, right })
+    if seen.values_view()[slot].right != right {
+        let first = seen.values_view()[slot].line
+        fail Problem { message: "Lines ${first} and ${line} of the examples have the same text and different answers." }
+    }
+    rows.push(Row { text: move text, right })
+}
+
+fn csv_newline(data: str, mut at: u64) {
+    let cr = data.byte(at) == '\r'
+    at += 1
+    if cr && at < data.len() && data.byte(at) == '\n' { at += 1 }
+}
+
+// Count physical lines, including those inside quoted fields. As in csv.reader,
+// a quote opens a quoted field only when it is the first byte of that field.
+fn csv_record(data: str, mut at: u64, mut physical: u64) -> Vec<str> {
+    let fields: Vec<str> = []
+    let n = data.len()
+    if at == n { return fields }
+    physical += 1
+    if data.byte(at) == '\r' || data.byte(at) == '\n' {
+        csv_newline(data, mut at)
+        return fields
+    }
+    loop {
+        let field: str = ""
+        let quoted = at < n && data.byte(at) == 34u8
+        if quoted { at += 1 }
+        let start = at
+        while at < n {
+            let b = data.byte(at)
+            if quoted && b == 34u8 {
+                field.push(data[start..at])
+                at += 1
+                if at < n && data.byte(at) == 34u8 {
+                    field.push("\"")
+                    at += 1
+                } else { quoted = false }
+                start = at
+            } else if b == '\r' || b == '\n' {
+                if !quoted { break }
+                csv_newline(data, mut at)
+                if at < n { physical += 1 }
+            } else if !quoted && b == ',' { break }
+            else { at += 1 }
+        }
+        field.push(data[start..at])
+        fields.push(move field)
+        if at == n { break }
+        if data.byte(at) != ',' {
+            csv_newline(data, mut at)
+            break
+        }
+        at += 1
+    }
+    fields
+}
+
+fn read_examples(path: str, answers: Vec<str>) -> Vec<Row> needs { std.sys.Fs, std.sys.Stdio, Platform } fails { Problem } {
+    let data = read_file(path, "the file with the examples")?
+    let names: std.Map<str, u64> = std.Map.new()
+    for i in 0u64..answers.len() { names.insert(fold(answers[i]), i) }
+    let seen: std.Map<str, FirstRow> = std.Map.new()
+    let rows: Vec<Row> = []
+    if std.text.ends_with(fold(path), ".csv") {
+        let at: u64 = 0
+        let physical: u64 = 0
+        let header = csv_record(data, mut at, mut physical)
+        let t = header.len()
+        let a = header.len()
+        for i in 0u64..header.len() {
+            if header[i] == "text" { t = i }
+            if header[i] == "answer" { a = i }
+        }
+        while at < data.len() {
+            let fields = csv_record(data, mut at, mut physical)
+            // DictReader records line_num before it skips empty records.
+            let line = physical
+            while fields.len() == 0 && at < data.len() { fields = csv_record(data, mut at, mut physical) }
+            if fields.len() == 0 { break }
+            if t == header.len() || a == header.len() || t >= fields.len() { fail missing_fields(line) }
+            if a < fields.len() {
+                add_example(mut rows, mut seen, names, answers, line, fields[t], fields[a])?
+            } else {
+                add_example(mut rows, mut seen, names, answers, line, fields[t], "None")?
+            }
+        }
+    } else {
+        let lines = std.text.split_views(data, "\n")
+        for i in 0u64..lines.len() {
+            if strip(lines[i]) == "" { continue }
+            let line = i + 1
+            let value = try { parse(lines[i])? } catch { Problem { .. } => fail missing_fields(line) }
+            let text = match value.get_view("text") {
+                .Some(v) => match v.as_str_view() {
+                    .Some(s) => s,
+                    .None => fail missing_fields(line),
+                },
+                .None => fail missing_fields(line),
+            }
+            let answer = match value.get_view("answer") {
+                .Some(v) => answer_string(v),
+                .None => fail missing_fields(line),
+            }
+            add_example(mut rows, mut seen, names, answers, line, text, answer)?
+        }
+    }
+    rows
+}
+
+struct PriorReading { index: u64, changed: bool }
+
+fn read_all(mut server: Server, rows: Vec<Row>, q: Question, way: Way) -> (Vec<Example>, Facts)
+    needs { std.sys.Stdio, Platform } fails { Problem } {
+    let size = rows.len()
+    let examples: Vec<Example> = Vec.with_capacity(size)
+    let times: Vec<u64> = Vec.with_capacity(size)
+    let known: std.Map<str, PriorReading> = std.Map.new()
+    let order_changed: u64 = 0
+    let no_letter: u64 = 0
+    let progress = tty(2)
+    for i in 0u64..size {
+        let prior: Option<u64> = if way.top != 0 { known.index_of_str_opt(rows[i].text) } else { .None }
+        let changed = match prior {
+            .Some(slot) => {
+                let first = known.values_view()[slot].index
+                let elapsed = times[first]
+                times.push(elapsed)
+                let probabilities = examples[first].probabilities.clone()
+                let count = examples[first].length
+                examples.push(Example { right: rows[i].right, length: count, probabilities: move probabilities })
+                known.values_view()[slot].changed
+            },
+            .None => {
+                let start = std.perf.now_ns()
+                let reading = ask(mut server, rows[i].text, q, way)?
+                times.push(std.perf.now_ns() - start)
+                let Reading { probabilities, changed, .. } = move reading
+                if way.top != 0 { known.insert_str_view(rows[i].text, PriorReading { index: i, changed }) }
+                examples.push(Example { right: rows[i].right, length: length(rows[i].text), probabilities: move probabilities })
+                changed
+            },
+        }
+        if changed { order_changed += 1 }
+        if examples[i].probabilities.len() == 0 { no_letter += 1 }
+        if progress {
+            let done = i + 1
+            let end = if done == size { "\n" } else { "" }
+            let message = "\r${done} of ${size} ${end}"
+            std.sys.Stdio.write_err_bytes(message) ?? ()
+        }
+    }
+    times.sort_u64()
+    let seconds = if size == 0 { 0.0 } else {
+        let low = times[(size - 1) / 2].to_f64() / 1000000000.0
+        let high = times[size / 2].to_f64() / 1000000000.0
+        round_to((low + high) / 2.0, 2)
+    }
+    (move examples, Facts { order_changed, no_letter, seconds })
+}
+
+fn say(facts: Facts, size: u64) needs { std.sys.Stdio, Platform } {
+    let none = if facts.no_letter == 0 { "" } else { "${facts.no_letter} replies had no letter. " }
+    let seconds = fmt(facts.seconds, "%g")
+    out("The order of the answers changed ${facts.order_changed} of ${size} answers. ${none}${seconds} seconds for each text.\n")
+}

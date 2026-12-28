@@ -7,3 +7,5 @@ Inference (SNLI) corpus by Samuel R. Bowman, Gabor Angeli, Christopher Potts
 and Christopher D. Manning, and are used under the Creative Commons
 Attribution-ShareAlike 4.0 International License. examples/README.md says
 where they come from and what was changed.
+
+The code is open under the Apache License 2.0. The Scuba Labs name, signs, pictures, films and design are not part of that license.

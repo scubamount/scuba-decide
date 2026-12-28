@@ -48,6 +48,7 @@ class FakeServer:
 
     def __init__(self, model):
         self.model, self.bodies, self.headers = model, [], []
+        self.model_ids = ["fake-1", "fake-2"]
 
     def __enter__(self):
         fake = self
@@ -57,7 +58,7 @@ class FakeServer:
                 fake.headers.append(dict(self.headers))
                 status, content, headers = 200, None, {}
                 if self.path.endswith("/models"):
-                    content = {"data": [{"id": "fake-1"}, {"id": "fake-2"}]}
+                    content = {"data": [{"id": name} for name in fake.model_ids]}
                 else:
                     fake.bodies.append(body)
                     content = fake.model(Seen(body))

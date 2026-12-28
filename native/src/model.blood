@@ -1,0 +1,17 @@
+namespace decide
+
+struct Problem { message: str, refused: bool = false }
+struct Options {
+    command: str = "", model: str = "", url: str = "", key: str = "",
+    timeout: f64 = 120.0, votes: i64 = 0, json: bool = false,
+    question: str = "", answers: Vec<str> = [], paths: Vec<str> = [],
+    out: str = "", limit: f64 = 5.0
+}
+struct Reading { probabilities: Vec<f64> = [], changed: bool = false, notes: Vec<str> = [] }
+struct Example { right: u64, length: u64, probabilities: Vec<f64> }
+struct Cutoffs { scores: Vec<f64>, low: u64, high: u64 }
+struct Counts { right: u64 = 0, wrong: u64 = 0, check: u64 = 0 }
+struct Server { url: str, model: str, key: str, timeout: f64, served: Option<str> = .None }
+struct Question { text: str, answers: Vec<str> }
+struct Way { top: u64 = 0, votes: i64 = 0, quiet: u64 = 0 }
+struct Token { text: str, logprob: f64 }

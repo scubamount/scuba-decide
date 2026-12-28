@@ -1,0 +1,93 @@
+namespace decide
+
+@repr(C) struct Response { data: u64 = 0, len: u64 = 0, cap: u64 = 0 }
+
+fn words(reply: str, key: str, body: str) -> str needs { Platform } {
+    if !body.is_empty() && !body.contains(CONTROL) {
+        return " when it got your text. Its own words are not shown, because they can repeat the text."
+    }
+    let value = parse(reply) ?? std.json.Value.Null
+    if !value.is_object() { return "." }
+    let said = "None"
+    for field in ["error", "detail", "message"] {
+        let .Some(item) = value.get_view(field) else { continue }
+        if item.is_object() {
+            let .Some(msg) = item.get_view("message") else { return "." }
+            said = answer_string(msg)
+        } else if !item.is_null() { said = answer_string(item) }
+        if !said.is_empty() { break }
+    }
+    let text = collapse(said)
+    let size = std.num.min(8u64, key.len())
+    if size > 0 {
+        for i in 0..=(key.len()-size) {
+            if text.contains(key[i..i+size]) { return ". Its words repeat the key and are not shown." }
+        }
+    }
+    ": ${prefix(text,200)}"
+}
+
+fn call(server: Server, path: str, body: str) -> std.json.Value needs { Platform } fails { Problem } {
+    let address = "${server.url}$path"
+    let auth = if server.key.is_empty() { "" } else { "Authorization: Bearer ${server.key}" }
+    for delay in [1u32, 3u32, 9u32, 0u32] {
+        let response = Response {}
+        let status = Platform.request(address, auth, body, server.timeout, mut response)
+        let bytes = Vec.filled<u8>(response.len, 0)
+        Platform.take(mut response, mut bytes)
+        if status < 0 {
+            if status == -52 || status == -56 { fail Problem { message: "The server hung up without an answer.", refused: true } }
+            let cause = match -status {
+                6 => "gaierror", 7 => "ConnectionRefusedError", 18 => "IncompleteRead", 28 => "TimeoutError",
+                60 => "SSLCertVerificationError", 35 => "SSLError", _ => "OSError"
+            }
+            fail Problem { message: "The server does not answer ($cause)." }
+        }
+        let reply = std.text.from_utf8(bytes) ?? ""
+        if status >= 200 && status < 300 { return parse(reply)? }
+        if delay > 0 && (status == 429 || status == 502 || status == 503 || status == 504) {
+            let _ = Platform.sleep(delay)
+            continue
+        }
+        if status >= 300 && status < 400 { fail Problem { message: "The server points to another address. Your text does not go there." } }
+        fail Problem { message: "The server refused with status $status${words(reply,server.key,body)}",
+                       refused: status == 400 || status == 404 || status == 422 || status == 500 || status == 501 }
+    }
+    fail Problem { message: "The server hung up without an answer." }
+}
+
+fn models(server: Server) -> str needs { Platform } fails { Problem } {
+    let reply = try { call(server,"/models","")? } catch { Problem { refused: true, .. } => return "no list of models", _ => ? }
+    let .Some(data) = reply.get_view("data") else { return "no list of models" }
+    if !data.is_array() { return "no list of models" }
+    let names = Vec.new<str>()
+    for i in 0..std.num.min(data.len(),12u64) {
+        let .Some(row) = data.at_view(i) else { return "no list of models" }
+        let .Some(id) = row.get_view("id") else { return "no list of models" }
+        names.push(answer_string(id))
+    }
+    let listed = std.text.join(names, ", ")
+    if listed.is_empty() { fail Problem { message: "The server lists no models. Load a chat model on the server, then try again." } }
+    listed
+}
+
+fn connect(args: Options, model: str) -> Server needs { Platform } fails { Problem } {
+    let url = args.url
+    if url.is_empty() { fail Problem { message: "Name your server with --url or SCUBA_DECIDE_URL, for example http://127.0.0.1:8080/v1" } }
+    let start = if url.starts_with("http://") { 7u64 } else if url.starts_with("https://") { 8u64 } else { 0u64 }
+    let bad = start == 0 || start == url.len() || url.byte(start) == 47
+    for c in url.chars() { if c < 33 || c > 126 || c == 63 || c == 35 || c == 64 { bad = true } }
+    if bad { fail Problem { message: "The address must look like http://127.0.0.1:8080/v1, without a key in it." } }
+    for c in args.key.chars() {
+        if c < 33 || c > 126 { fail Problem { message: "SCUBA_DECIDE_KEY has a space, a line break or another sign that no key has." } }
+    }
+    let end = url.len()
+    while end > start && url.byte(end-1) == 47 { end -= 1 }
+    let suffix = "/chat/completions"
+    if url[0..end].ends_with(suffix) { end -= suffix.len() }
+    let base = url[0..end].clone()
+    if !base[start..end].contains("/") { base.push("/v1") }
+    let server = Server { url: move base, model: model.clone(), key: args.key.clone(), timeout: args.timeout }
+    if model.is_empty() { fail Problem { message: "Name the model with --model or SCUBA_DECIDE_MODEL. This server has: ${models(server)?}" } }
+    server
+}

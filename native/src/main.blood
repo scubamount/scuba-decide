@@ -1,0 +1,69 @@
+namespace decide
+
+struct ResultText { answer: str, why: str = "", reading: Reading }
+fn result_json(result: ResultText, q: Question) -> str {
+    let reason = if result.answer == "not measured" { "" } else { ", \"why\": ${quote(result.why)}" }
+    let p = probabilities(q.answers,result.reading.probabilities)
+    "{\"answer\": ${quote(result.answer)}$reason, \"probabilities\": $p, \"notes\": ${strings(result.reading.notes)}}"
+}
+fn ask_once(args: Options, text: str, q: Question, model: str) -> ResultText needs { Platform } fails { Problem } {
+    let server = connect(args, model)?
+    let way = find_way(mut server,q,args.votes)?
+    let reading = ask(mut server,text,q,way)?
+    if reading.probabilities.is_empty() { fail Problem { message: "No answer: ${reading.notes[0]}." } }
+    ResultText { answer: "not measured", reading: move reading }
+}
+fn predict(args: Options, text: str, rule: Rule) -> ResultText needs { Platform } fails { Problem } {
+    let size = length(text)
+    let reading = if length_matches(rule.cut,size) {
+        let server = measured(args,rule)?
+        ask(mut server,text,rule.q,rule.way)?
+    } else { Reading {} }
+    let (answer,why) = judge(rule.cut,rule.q.answers,reading.probabilities,size)
+    ResultText { answer: move answer, why: move why, reading: move reading }
+}
+fn display(result: ResultText, q: Question, json: bool) -> u8 needs { std.sys.Stdio, Platform } {
+    if json { out("${result_json(result,q)}\n") }
+    else {
+        out("${result.answer}\n")
+        if result.answer == "not measured" {
+            let width = 0u64
+            for name in q.answers { width = std.num.max(width,length(name)) }
+            for i in 0..q.answers.len() {
+                let label = q.answers[i].clone()
+                for _ in length(label)..width { label.push(" ") }
+                out("$label  ${fmt(result.reading.probabilities[i],"%.3f")}\n")
+            }
+        }
+        if !result.why.is_empty() { err(result.why) }
+        for note in result.reading.notes { err("note: $note") }
+    }
+    if result.answer == "check" { 3 } else { 0 }
+}
+fn input_text(args: Options, index: u64) -> str needs { std.sys.Fs, std.sys.Stdio, Platform } fails { Problem } {
+    clean(read_file(args.paths.get(index) ?? "", "the file with the text")?)?
+}
+fn run(args: Options) -> u8 needs { std.sys.Fs, std.sys.Stdio, Platform } fails { Problem } {
+    if args.command.is_empty() { return 0 }
+    if args.command == "mcp" { serve(args)?; return 0 }
+    if args.command == "ask" || args.command == "measure" {
+        let q = Question { text: args.question.clone(), answers: args.answers.clone() }
+        if args.command == "measure" { measure(args,q)?; return 0 }
+        return display(ask_once(args,input_text(args,0)?,q,args.model)?,q,args.json)
+    }
+    let rule = load(args.paths[0],"the measurement")?
+    expect(args,rule)?
+    if args.command == "test" { run_test(args,rule)?; return 0 }
+    display(predict(args,input_text(args,1)?,rule)?,rule.q,args.json)
+}
+pub fn main() -> u8 {
+    provide { std.sys.Host, Platform } {
+        Platform.start()
+        try { run(arguments(std.os.args())?)? } catch {
+            Problem { message, .. } => {
+                if !message.is_empty() { err("scuba-decide: $message") }
+                2u8
+            }
+        }
+    }
+}

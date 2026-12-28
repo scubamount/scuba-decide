@@ -1,0 +1,11 @@
+Package {
+    name: "decide",
+    version: "1.0.1",
+    toolchain: "0.0.23",
+    ffi: Ffi {
+        symbols: ["sd_*", "exp", "log", "lgamma", "log1p", "sleep", "isatty"],
+        common: Link { c_sources: ["system.c"], libs: ["curl"] },
+        macos: Link { libs: ["icucore"] },
+        linux: Link { libs: ["icuuc", "m"] }
+    }
+}

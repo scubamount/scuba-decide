@@ -1,0 +1,249 @@
+namespace decide
+
+
+fn check_answers(answers: Vec<str>) -> Vec<str> needs { Platform } fails { Problem } {
+    let invalid = "Give 2 to 10 different answers."
+    if answers.len() < 2 || answers.len() > 10 { fail Problem { message: invalid } }
+    let names: Vec<str> = []
+    let keys: Vec<str> = []
+    for i in 0u64..answers.len() {
+        let name = strip(answers[i])
+        let key = fold(name)
+        if name.len == 0 || keys.contains(key) { fail Problem { message: invalid } }
+        names.push(move name)
+        keys.push(move key)
+    }
+    if keys.contains("check") || keys.contains("not measured") {
+        fail Problem { message: "\"check\" and \"not measured\" can not be answers." }
+    }
+    names
+}
+
+fn cli_usage(cmd: str) -> str {
+    if cmd == "ask" { return "usage: scuba-decide ask [-h] [--url URL] [--model MODEL] [--timeout SECONDS]\n                        [--votes N] -q QUESTION [-a A,B] [--json]\n                        [text]" }
+    if cmd == "measure" { return "usage: scuba-decide measure [-h] [--url URL] [--model MODEL]\n                            [--timeout SECONDS] [--votes N] -q QUESTION\n                            [-a A,B] [--limit N] -o FILE\n                            examples" }
+    if cmd == "decide" { return "usage: scuba-decide decide [-h] [--url URL] [--model MODEL]\n                           [--timeout SECONDS] [--votes N] [-q QUESTION]\n                           [-a A,B] [--json]\n                           measurement [text]" }
+    if cmd == "test" { return "usage: scuba-decide test [-h] [--url URL] [--model MODEL] [--timeout SECONDS]\n                         [--votes N] [-q QUESTION] [-a A,B] [--json]\n                         measurement examples" }
+    if cmd == "mcp" { return "usage: scuba-decide mcp [-h] [--url URL] [--model MODEL] [--timeout SECONDS]\n                        [--votes N]\n                        [measurements ...]" }
+    "usage: scuba-decide [-h] [--version] ask|measure|decide|test|mcp ..."
+}
+
+fn cli_help(cmd: str) needs { std.sys.Stdio } {
+    out(cli_usage(cmd))
+    out("\n\n")
+    if cmd == "" {
+        out("Scuba Decide: small decisions from an AI model, with a measured limit on wrong answers.\n\n")
+        out("ask      one question about one text: a probability for each answer, and \"not measured\"\nmeasure  your examples with their right answers: finds the cutoffs that keep your limit\ndecide   a measurement and a new text: one of the answers, or \"check\"\ntest     a measurement and other examples: counts right, wrong and handed back\nmcp      list, ask and decide for an agent, on standard input and output\n\n")
+        out("It sends the text to the server that you name and nowhere else. It needs no other package.\n\npositional arguments:\n  ask|measure|decide|test|mcp\n")
+        out("    ask                 One question about one text, not measured.\n    measure             Find the cutoffs for a question with your own\n                        examples.\n    decide              Answer, or check. Exit code 0: an answer. 3: check. 2:\n                        an error.\n    test                Count right, wrong and handed back on examples that\n                        measure has not seen.\n    mcp                 Serve list_measured, ask and decide to an agent.\n\n")
+        out("options:\n  -h, --help            show this help message and exit\n  --version             show program's version number and exit\n")
+    } else if cmd == "mcp" {
+        out("Serve list_measured, ask and decide to an agent.\n\npositional arguments:\n  measurements       files from measure\n\noptions:\n  -h, --help         show this help message and exit\n  --url URL          your server (or SCUBA_DECIDE_URL)\n  --model MODEL      a model on it (or SCUBA_DECIDE_MODEL)\n  --timeout SECONDS  for each request (default: 120)\n  --votes N          for a server without logprobs: ask N times and count\n")
+    } else {
+        if cmd == "ask" { out("One question about one text, not measured.") }
+        if cmd == "measure" { out("Find the cutoffs for a question with your own examples.") }
+        if cmd == "decide" { out("Answer, or check. Exit code 0: an answer. 3: check. 2: an error.") }
+        if cmd == "test" { out("Count right, wrong and handed back on examples that measure has not seen.") }
+        out("\n\npositional arguments:\n")
+        if cmd == "test" || cmd == "decide" { out("  measurement           a file from measure\n") }
+        if cmd == "ask" || cmd == "decide" { out("  text                  a file (default: standard input)\n") }
+        else { out("  examples              JSON lines or CSV with \"text\" and \"answer\"\n") }
+        out("\noptions:\n  -h, --help            show this help message and exit\n  --url URL             your server (or SCUBA_DECIDE_URL)\n  --model MODEL         a model on it (or SCUBA_DECIDE_MODEL)\n  --timeout SECONDS     for each request (default: 120)\n  --votes N             for a server without logprobs: ask N times and count\n  -q, --question QUESTION\n")
+        if cmd == "ask" || cmd == "measure" {
+            out("                        the question\n  -a, --answers A,B     the allowed answers (default: yes,no)\n")
+        } else {
+            out("                        refuse when it is not the measured one\n  -a, --answers A,B     refuse when they are not the measured ones\n")
+        }
+        if cmd == "measure" { out("  --limit N             wrong in 100, for each right answer (default: 5)\n  -o, --out FILE        where the measurement goes\n") }
+        else if cmd == "test" { out("  --json                one line for each text\n") }
+        else { out("  --json\n") }
+    }
+}
+
+// Only parser-owned labels reach this function. An unknown argument may be a key or private text.
+fn cli_error(cmd: str, reason: str) -> Problem needs { std.sys.Stdio } {
+    err(cli_usage(cmd))
+    let message: str = "scuba-decide"
+    if cmd.len > 0 { message.push(" "); message.push(cmd) }
+    message.push(": error: ")
+    message.push(reason)
+    err(message)
+    Problem { message: "" }
+}
+
+fn option_label(flag: str) -> str {
+    if flag == "--question" { return "-q/--question" }
+    if flag == "--answers" { return "-a/--answers" }
+    if flag == "--out" { return "-o/--out" }
+    if flag == "--help" { return "-h/--help" }
+    flag.clone()
+}
+
+fn option_error(cmd: str, flag: str, reason: str) -> Problem needs { std.sys.Stdio } {
+    let message: str = "argument "
+    message.push(option_label(flag))
+    message.push(": ")
+    message.push(reason)
+    cli_error(cmd, message)
+}
+
+fn cli_flag(cmd: str, prefix: str) -> str {
+    if prefix == "-h" || (prefix.starts_with("--") && "--help".starts_with(prefix)) { return "--help" }
+    if cmd == "" {
+        if prefix.starts_with("--") && "--version".starts_with(prefix) { return "--version" }
+        return ""
+    }
+    if prefix.starts_with("--") {
+        if "--url".starts_with(prefix) { return "--url" }
+        if "--model".starts_with(prefix) { return "--model" }
+        if "--timeout".starts_with(prefix) { return "--timeout" }
+        if "--votes".starts_with(prefix) { return "--votes" }
+        if cmd != "mcp" && cmd != "measure" && "--json".starts_with(prefix) { return "--json" }
+        if cmd == "measure" && "--limit".starts_with(prefix) { return "--limit" }
+        if cmd == "measure" && "--out".starts_with(prefix) { return "--out" }
+        if cmd != "mcp" && "--question".starts_with(prefix) { return "--question" }
+        if cmd != "mcp" && "--answers".starts_with(prefix) { return "--answers" }
+    }
+    if cmd == "measure" && prefix == "-o" { return "--out" }
+    if cmd != "mcp" && prefix == "-q" { return "--question" }
+    if cmd != "mcp" && prefix == "-a" { return "--answers" }
+    ""
+}
+
+fn looks_optional(s: str) -> bool {
+    if s.len < 2 || s.byte(0) != '-' { return false }
+    if s.contains(" ") && !s.starts_with("-q") && !s.starts_with("-a") && !s.starts_with("-o") && !s.contains("=") { return false }
+    let dot = false
+    for i in 1u64..s.len {
+        if !dot && s.byte(i) == '.' { dot = true }
+        else if !std.text.is_ascii_digit(s.byte(i)) { return true }
+    }
+    dot && s.byte(s.len - 1) == '.'
+}
+
+fn numeric_text(raw: str) -> str {
+    let s = strip(raw)
+    if !s.contains("_") { return s }
+    for i in 0u64..s.len {
+        if s.byte(i) == '_' {
+            if i == 0 || i + 1 >= s.len || !std.text.is_ascii_digit(s.byte(i - 1)) || !std.text.is_ascii_digit(s.byte(i + 1)) { return "" }
+        }
+    }
+    s.replace("_", "")
+}
+
+fn option_float(s: str) -> f64 {
+    try { std.num.parse_f64(s)? } catch { std.Malformed { at } => 0.0 }
+}
+
+fn limit_number(raw: str) -> f64 {
+    let s = numeric_text(raw)
+    if !s.contains("/") { return option_float(s) }
+    let parts = s.splitn("/", 2)
+    let top = parts[0].trim_end()
+    let bottom = parts[1].trim_start()
+    if top.len == 0 || bottom.len == 0 { return 0.0 }
+    for i in 0u64..top.len {
+        if i == 0 && top.byte(i) == '+' { continue }
+        if !std.text.is_ascii_digit(top.byte(i)) { return 0.0 }
+    }
+    for i in 0u64..bottom.len {
+        if !std.text.is_ascii_digit(bottom.byte(i)) { return 0.0 }
+    }
+    let denominator = option_float(bottom)
+    if denominator == 0.0 { return 0.0 }
+    option_float(top) / denominator
+}
+
+fn parse_value(mut opts: Options, flag: str, value: str) needs { std.sys.Stdio } fails { Problem } {
+    if flag == "--question" { opts.question = value.clone() }
+    else if flag == "--answers" { opts.answers = value.split(",") }
+    else if flag == "--model" { opts.model = value.clone() }
+    else if flag == "--url" { opts.url = value.clone() }
+    else if flag == "--out" { opts.out = value.clone() }
+    else if flag == "--timeout" {
+        opts.timeout = try { std.num.parse_f64(numeric_text(value))? } catch {
+            std.Malformed { at } => fail option_error(opts.command, flag, "invalid float value"),
+        }
+    } else if flag == "--votes" {
+        let n = try { std.num.parse_i64(numeric_text(value))? } catch {
+            std.Malformed { at } => fail option_error(opts.command, flag, "invalid int value"),
+            std.Overflow {} => fail option_error(opts.command, flag, "invalid int value"),
+        }
+        opts.votes = n
+    } else if flag == "--limit" {
+        let n = limit_number(value)
+        if !(n >= 0.01 && n <= 50.0) {
+            fail option_error(opts.command, flag, "must be a number from 0.01 to 50, for example 5 for 5 wrong in 100")
+        }
+        opts.limit = n
+    }
+}
+
+fn arguments(argv: Vec<str>) -> Options needs { std.sys.Env, std.sys.Stdio, Platform } fails { Problem } {
+    let opts = Options {
+        url: std.sys.Env.var("SCUBA_DECIDE_URL").unwrap_or(""),
+        model: std.sys.Env.var("SCUBA_DECIDE_MODEL").unwrap_or(""),
+        key: std.sys.Env.var("SCUBA_DECIDE_KEY").unwrap_or(""),
+    }
+    let i = 0u64
+    let positional = false
+    let extra = false
+    let question = false
+    let output = false
+    let mcp_closed = false
+    while i < argv.len() {
+        let arg = argv[i].clone()
+        i += 1
+        if !positional && arg == "--" && opts.command != "" { positional = true; continue }
+        if !positional && arg != "--" && looks_optional(arg) {
+            if opts.command == "mcp" && opts.paths.len() > 0 { mcp_closed = true }
+            let split = if arg.starts_with("--") { std.text.find_byte_in(arg, 0, arg.len, '=') }
+                else if arg.byte(1) < 128 { 2u64 } else { arg.len }
+            if split == 2 && arg.starts_with("--") { fail cli_error(opts.command, "ambiguous option") }
+            let flag = cli_flag(opts.command, arg[0..split].clone())
+            if flag == "" { extra = true; continue }
+            if flag == "--help" || flag == "--version" || flag == "--json" {
+                if split < arg.len { fail option_error(opts.command, flag, "ignored explicit argument") }
+                if flag == "--json" { opts.json = true; continue }
+                if flag == "--version" { out("1.0.1\n") } else { cli_help(opts.command) }
+                return Options {}
+            }
+            let value: str = ""
+            if split < arg.len {
+                let start = if arg.byte(split) == '=' { split + 1 } else { split }
+                value = arg[start..arg.len].clone()
+            } else {
+                if i >= argv.len() || looks_optional(argv[i]) { fail option_error(opts.command, flag, "expected one argument") }
+                value = argv[i].clone()
+                i += 1
+            }
+            if flag == "--question" { question = true }
+            if flag == "--out" { output = true }
+            parse_value(mut opts, flag, value)?
+        } else if opts.command == "" {
+            if arg != "ask" && arg != "measure" && arg != "decide" && arg != "test" && arg != "mcp" {
+                fail cli_error("", "argument ask|measure|decide|test|mcp: invalid choice")
+            }
+            if arg == "ask" || arg == "measure" { opts.answers = ["yes", "no"] }
+            opts.command = move arg
+        } else {
+            if mcp_closed { extra = true }
+            opts.paths.push(move arg)
+        }
+    }
+    let cmd = opts.command.clone()
+    let missing: Vec<str> = []
+    if cmd == "" { missing.push("ask|measure|decide|test|mcp") }
+    if (cmd == "ask" || cmd == "measure") && !question { missing.push("-q/--question") }
+    if (cmd == "test" || cmd == "decide") && opts.paths.len() == 0 { missing.push("measurement") }
+    if (cmd == "measure" && opts.paths.len() == 0) || (cmd == "test" && opts.paths.len() < 2) { missing.push("examples") }
+    if cmd == "measure" && !output { missing.push("-o/--out") }
+    if missing.len() > 0 {
+        fail cli_error(cmd, std.text.concat("the following arguments are required: ", std.text.join(missing, ", ")))
+    }
+    let max_paths = if cmd == "ask" || cmd == "measure" { 1u64 } else { 2u64 }
+    if extra || (cmd != "mcp" && opts.paths.len() > max_paths) { fail cli_error("", "unrecognized arguments") }
+    if opts.answers.len() > 0 { opts.answers = check_answers(opts.answers)? }
+    opts
+}

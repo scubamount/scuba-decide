@@ -1,0 +1,126 @@
+namespace decide
+
+fn way_json(way: Way) -> str {
+    let first = if way.top == 0 { "\"votes\": ${way.votes}" } else { "\"top_logprobs\": ${way.top}" }
+    let quiet = match way.quiet {
+        1 => ", \"chat_template_kwargs\": {\"enable_thinking\": false}",
+        2 => ", \"reasoning_effort\": \"none\"", _ => ""
+    }
+    "{$first$quiet}"
+}
+fn report_counts(count: Counts, total: u64) -> str needs { Platform } {
+    let a = number(round_to(100.0 * count.right.to_f64() / total.to_f64(),1))
+    let b = number(round_to(100.0 * count.wrong.to_f64() / total.to_f64(),1))
+    let c = number(round_to(100.0 * count.check.to_f64() / total.to_f64(),1))
+    "{\"right\": $a, \"wrong\": $b, \"check\": $c}"
+}
+fn summary(cut: Cutoffs, answers: Vec<str>) -> str needs { Platform } {
+    if answers.len() == 2 {
+        let a = cut.scores[0]
+        let b = 1.0 - cut.scores[1]
+        let low = fmt(if a < b { a } else { b }, "%.3g")
+        let high = fmt(if a < b { b } else { a }, "%.3g")
+        return "Probability of ${answers[0]}: below $low ${answers[1]}, above $high ${answers[0]}, between them check.\n"
+    }
+    let parts = Vec.new<str>()
+    for i in 0..answers.len() { parts.push("${answers[i]} ${fmt(cut.scores[i], "%.3g")}") }
+    "An answer is possible from: ${std.text.join(parts, ", ")}\n"
+}
+fn write_rule(path: str, q: Question, fields: Vec<str>) needs { std.sys.Fs } fails { Problem } {
+    let raw = parse("{${std.text.join(fields, ", ")}}")?
+    let text = "{\n"
+    if raw is .Object { keys, values } {
+        for i in 0..keys.len() { text.push("${quote(keys[i])}: ${stringify(values[i],false,false)},\n") }
+    }
+    text.push("\"seal\": \"${seal(q,raw)}\"\n}\n")
+    try { std.sys.write_text(path,text)? } catch { std.sys.IoError { .. } => fail Problem { message: "Can not write $path" } }
+}
+fn measure(args: Options, q: Question) needs { std.sys.Fs, std.sys.Stdio, Platform } fails { Problem } {
+    let rows = read_examples(args.paths[0], q.answers)?
+    let n = q.answers.len()
+    let sizes = Vec.filled<u64>(n,0)
+    let different = Vec.filled<u64>(n,0)
+    let seen = Set.new<str>()
+    for row in rows {
+        sizes[row.right] += 1
+        if seen.insert(collapse(row.text)) { different[row.right] += 1 }
+    }
+    let minimum = needed(args.limit)
+    let missing = Vec.new<str>()
+    for i in 0..n {
+        if different[i] < minimum { missing.push("${minimum - different[i]} more for ${q.answers[i]}") }
+    }
+    let limit = fmt(args.limit,"%g")
+    if !missing.is_empty() {
+        fail Problem { message: "Too few examples. $limit wrong in 100 needs $minimum different texts for each answer: ${std.text.join(missing, ", ")}." }
+    }
+    if Platform.writable(args.out) == 0 { fail Problem { message: "Can not write ${args.out}" } }
+    let server = connect(args,args.model)?
+    let way = find_way(mut server,q,args.votes)?
+    let tokens = control(mut server,q,way)?
+    let sample = array_text(tokens.map { token => "[${quote(token.text)}, ${number(token.logprob)}]" })
+    let (examples,facts) = read_all(mut server,rows,q,way)?
+    let cut = fit(examples,n,args.limit)
+    let totals = halves(examples,n,args.limit)
+    let pct = Vec.new<str>()
+    let report = summary(cut,q.answers)
+    report.push("Limit: $limit wrong in 100. Tested on random parts of the examples that the cutoffs did not see:\n")
+    let risk = 0.0
+    for i in 0..n {
+        let a = q.answers[i]
+        let c = totals[i]
+        let total = c.right+c.wrong+c.check
+        if total == 0 {
+            pct.push("null")
+            report.push("  $a: not tested, ${sizes[i]} examples are only enough for the cutoff\n")
+        } else {
+            pct.push(report_counts(c,total))
+            let right = fmt(round_to(100.0*c.right.to_f64()/total.to_f64(),1),"%.0f")
+            let wrong = fmt(100.0*c.wrong.to_f64()/total.to_f64(),"%.1f")
+            let check = fmt(round_to(100.0*c.check.to_f64()/total.to_f64(),1),"%.0f")
+            report.push("  $a: of 100 texts $right right, $wrong wrong, $check handed back\n")
+        }
+        let chance = bad_luck(sizes[i],args.limit)
+        if chance > risk { risk = chance }
+    }
+    let served = server.served ?? ""
+    let fields: Vec<str> = [
+        "\"question\": ${quote(q.text)}", "\"answers\": ${strings(q.answers)}", "\"limit\": ${number(args.limit)}",
+        "\"model\": ${quote(last_part(args.model))}", "\"served\": ${quote(served)}",
+        "\"cutoffs\": ${probabilities(q.answers,cut.scores)}", "\"length\": [${cut.low}, ${cut.high}]",
+        "\"examples\": ${by_answer(q.answers,sizes.map { count => "$count" })}", "\"of_100_texts\": ${by_answer(q.answers,pct)}",
+        "\"one_in_20_above\": ${number(risk)}", "\"order_changed\": ${facts.order_changed}", "\"no_letter\": ${facts.no_letter}",
+        "\"seconds\": ${number(facts.seconds)}", "\"date\": \"${today()}\"", "\"way\": ${way_json(way)}",
+        "\"control\": $sample", "\"version\": \"1.0.1\""
+    ]
+    write_rule(args.out,q,fields)?
+    report.push("The limit is an average. For each answer, up to 1 measurement in 20 lets more than ${fmt(risk,"%.0f")} in 100 through.\n")
+    out(report)
+    say(facts,rows.len())
+}
+fn run_test(args: Options, rule: Rule) needs { std.sys.Fs, std.sys.Stdio, Platform } fails { Problem } {
+    let path = args.paths[1]
+    let rows = read_examples(path,rule.q.answers)?
+    if rows.is_empty() { fail Problem { message: "$path has no examples." } }
+    let server = measured(args,rule)?
+    let (examples,facts) = read_all(mut server,rows,rule.q,rule.way)?
+    if args.json {
+        for e in examples {
+            let (answer,_) = judge(rule.cut,rule.q.answers,e.probabilities,e.length)
+            out("{\"answer\": ${quote(answer)}, \"right\": ${quote(rule.q.answers[e.right])}, \"probabilities\": ${probabilities(rule.q.answers,e.probabilities)}}\n")
+        }
+        return
+    }
+    let groups = counts(rule.cut,examples)
+    let all = Counts {}
+    for g in groups { all.right += g.right; all.wrong += g.wrong; all.check += g.check }
+    groups.push(move all)
+    for i in 0..groups.len() {
+        let label = if i < rule.q.answers.len() { rule.q.answers[i].clone() } else { "all" }
+        let c = groups[i]
+        let total = c.right + c.wrong + c.check
+        let share = if total == 0 { "" } else { " Wrong in 100: ${fmt(100.0*c.wrong.to_f64()/total.to_f64(),"%.1f")}" }
+        out("$label: ${c.right} right, ${c.wrong} wrong, ${c.check} handed back.$share\n")
+    }
+    say(facts,rows.len())
+}

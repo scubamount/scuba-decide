@@ -1,6 +1,6 @@
 # Scuba Decide
 
-> Small decisions from a model that the person chose, with a measured limit on wrong answers. One Python file, 3.9 or newer, no other package. The person names the model and the address. There is no default.
+> Small decisions from a model that the person chose, with a measured limit on wrong answers. The installer builds the Blood command on Apple silicon when the tools are available. The fallback needs Python 3.9 or newer and no other package. The person names the model and the address. There is no default.
 
 ## Before you start
 
@@ -34,5 +34,6 @@
 ## Files
 
 - [README.md](README.md): how it works, what the measurement promises, models that were run
-- [scuba_decide.py](scuba_decide.py): all of it
+- [native/](native/): Blood command
+- [scuba_decide.py](scuba_decide.py): Python command
 - [examples/](examples/README.md): 500 sentence pairs with right answers

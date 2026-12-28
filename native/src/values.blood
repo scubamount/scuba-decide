@@ -1,0 +1,186 @@
+namespace decide
+
+extern service Platform {
+    fn category(c: u32) -> i32 = "sd_category";
+    fn fold_bytes(s: [u8], mut buf: [u8]) -> u64 = "sd_fold";
+    fn format(n: f64, spec: [u8], mut buf: [u8]) -> u64 = "sd_format";
+    fn date(mut buf: [u8]) -> u64 = "sd_date";
+    fn writable(path: [u8]) -> i32 = "sd_writable";
+    fn start() = "sd_start";
+    fn exp(n: f64) -> f64 = "exp";
+    fn lgamma(n: f64) -> f64 = "lgamma";
+    fn log(n: f64) -> f64 = "log";
+    fn log1p(n: f64) -> f64 = "log1p";
+    fn request(address: [u8], auth: [u8], body: [u8], timeout: f64, mut response: Response) -> i32 = "sd_http";
+    fn take(mut response: Response, mut data: [u8]) = "sd_take";
+    fn sleep(seconds: u32) -> u32 = "sleep";
+    fn isatty(fd: i32) -> i32 = "isatty";
+}
+
+fn tty(fd: i32) -> bool needs { Platform } { Platform.isatty(fd) != 0 }
+fn out(s: str) needs { std.sys.Stdio } { std.sys.Stdio.write_out(s) ?? () }
+fn err(s: str) needs { std.sys.Stdio } { std.sys.Stdio.eprintln(s) }
+fn fmt(n: f64, spec: str) -> str needs { Platform } {
+    let b = Vec.filled<u8>(384, 0)
+    let size = Platform.format(n, spec, mut b)
+    std.text.from_utf8_slice(b.view_of()[0..size]) ?? ""
+}
+fn today() -> str needs { Platform } {
+    let b = Vec.filled<u8>(11, 0)
+    let size = Platform.date(mut b)
+    std.text.from_utf8_slice(b.view_of()[0..size]) ?? ""
+}
+fn round_to(n: f64, places: u64) -> f64 needs { Platform } { std.num.parse_f64(fmt(n, "%.${places}f")) ?? n }
+fn number(n: f64) -> str {
+    let s = ""
+    std.text.push_f64_shortest(mut s, n)
+    let e = s.find("e") ?? s.len()
+    if e == s.len() { return s }
+    let exp = std.num.parse_i64(s[e+1..s.len()]) ?? 0
+    let sign = if exp < 0 { "-" } else { "+" }
+    let size = if exp < 0 { -exp } else { exp }
+    let pad = if size < 10 { "0" } else { "" }
+    "${s[0..e]}e$sign$pad$size"
+}
+fn length(s: str) -> u64 {
+    let n = 0u64
+    for _ in s.chars() { n += 1 }
+    n
+}
+fn prefix(s: str, n: u64) -> str {
+    let i = 0u64
+    for pair in std.text.char_indices(s) {
+        if i == n { return s[0..pair.0].clone() }
+        i += 1
+    }
+    s.clone()
+}
+fn space(c: std.text.Char) -> bool { std.text.is_whitespace(c) || (c >= 28 && c <= 31) }
+fn strip(s: str) -> str {
+    let first = s.len()
+    let end = s.len()
+    for pair in std.text.char_indices(s) {
+        if space(pair.1) {
+            if end == s.len() { end = pair.0 }
+        } else {
+            if first == s.len() { first = pair.0 }
+            end = s.len()
+        }
+    }
+    if first == s.len() { return "" }
+    s[first..end].clone()
+}
+fn collapse(s: str) -> str {
+    let word = ""
+    let gap = false
+    for c in s.chars() {
+        if space(c) { gap = !word.is_empty() }
+        else {
+            if gap { word.push(" "); gap = false }
+            std.text.push_char(mut word, c)
+        }
+    }
+    word
+}
+fn alnum(c: u32) -> bool needs { Platform } {
+    let category = Platform.category(c)
+    (category >= 1 && category <= 5) || (category >= 9 && category <= 11)
+}
+fn printable(c: u32) -> bool needs { Platform } {
+    if c < 128 { return c >= 32 && c < 127 }
+    let category = Platform.category(c)
+    category != 0 && (category < 12 || category > 18)
+}
+fn fold(s: str) -> str needs { Platform } {
+    let b = Vec.filled<u8>(s.len() * 3 + 1, 0)
+    let size = Platform.fold_bytes(s, mut b)
+    std.text.from_utf8_slice(b.view_of()[0..size]) ?? ""
+}
+fn clean(s: str) -> str needs { Platform } fails { Problem } {
+    let text = strip(s.replace("\r\n", "\n"))
+    for c in text.chars() { if !space(c) && printable(c) { return text } }
+    fail Problem { message: "The text is empty." }
+}
+fn last_part(s: str) -> str {
+    let path = s.replace("\\", "/")
+    if path.starts_with("/") || path.starts_with("~") || (path.len() >= 3 && path.byte(1) == 58 && path.byte(2) == 47) {
+        let parts = path.split("/")
+        return parts[parts.len()-1].clone()
+    }
+    s.clone()
+}
+fn repr(s: str) -> str needs { Platform } {
+    let q = if s.contains("'") && !s.contains("\"") { "\"" } else { "'" }
+    let text = q.clone()
+    for c in s.chars() {
+        if c == 10 { text.push("\\n") }
+        else if c == 13 { text.push("\\r") }
+        else if c == 9 { text.push("\\t") }
+        else if !printable(c) {
+            if c < 256 { text.push("\\x${std.text.fmt_hex_u64(c.to_u64(),2)}") }
+            else if c < 65536 { text.push("\\u${std.text.fmt_hex_u64(c.to_u64(),4)}") }
+            else { text.push("\\U${std.text.fmt_hex_u64(c.to_u64(),8)}") }
+        } else {
+            if c == 92 || c == q.byte(0).to_u32() { text.push("\\") }
+            std.text.push_char(mut text,c)
+        }
+    }
+    text.push(q)
+    text
+}
+fn quote(s: str) -> str {
+    let bytes = std.bytes.Bytes.new()
+    std.json.push_str_with(mut bytes, s, escape_del: true, escape_non_ascii: true)
+    bytes.to_str() ?? ""
+}
+fn parse(s: str) -> std.json.Value fails { Problem } {
+    try { std.json.Value.parse(s)? } catch { std.json.Bad { .. } => fail Problem { message: "The server sent something that is not JSON." } }
+}
+fn stringify(v: std.json.Value, ascii: bool, sorted: bool) -> str {
+    let text = ""
+    if v is .Object { keys, values } {
+        let indices = Vec.new<u64>()
+        for i in 0..keys.len() { indices.push(i) }
+        if sorted { indices.sort_by { a,b => keys[a].cmp(keys[b]) } }
+        text.push("{")
+        for i in indices {
+            if text.len() > 1 { text.push(", ") }
+            text.push(if ascii { quote(keys[i]) } else { std.json.encode(keys[i]) })
+            text.push(": ")
+            text.push(stringify(values[i], ascii, sorted))
+        }
+        text.push("}")
+    } else if v is .List(items) {
+        text.push("[")
+        for i in 0..items.len() {
+            if i > 0 { text.push(", ") }
+            text.push(stringify(items[i], ascii, sorted))
+        }
+        text.push("]")
+    } else if v is .Str(s) && ascii { return quote(s) }
+    else { return v.encode() }
+    text
+}
+fn read_file(path: str, name: str) -> str needs { std.sys.Fs, std.sys.Stdio, Platform } fails { Problem } {
+    let s = try {
+        if path.is_empty() || path == "-" {
+            if tty(0) { err("Type the text and end it with Ctrl-D.") }
+            std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        } else { std.sys.Fs.read_text(path)? }
+    } catch {
+        std.sys.IoError { kind, .. } => {
+            let reason = match kind {
+                .NotFound => "No such file or directory", .IsDir => "Is a directory", .Denied => "Permission denied",
+                .NotDir => "Not a directory", .Other(code) if code == 63 || code == 36 => "File name too long",
+                _ => "Invalid argument"
+            }
+            fail Problem { message: "Can not read $name: $reason" }
+        },
+        std.Malformed { .. } => {
+            let file = if path.is_empty() { "The text" } else { path.clone() }
+            fail Problem { message: "$file is not UTF-8." }
+        }
+    }
+    if s.starts_with("﻿") { return s[3..s.len()].clone() }
+    s
+}

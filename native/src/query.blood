@@ -1,0 +1,317 @@
+namespace decide
+
+const CONTROL: str = "The shop opened at nine, as on every other day. It had rained in the night."
+const THINKS: str = "thinking aloud"
+const LITTLE: f64 = 0.1
+
+fn prompt(text: str, q: Question, turn: u64) -> str {
+    let tag: str = "text"
+    while text.contains("</${tag}>") { tag = "${tag}x" }
+    let b = std.text.Builder.with_capacity(text.len() + q.text.len() + 128)
+    b.push_str("<${tag}>\n")
+    b.push_str(text)
+    b.push_str("\n</${tag}>\n\nQuestion about the text: ")
+    b.push_str(q.text)
+    let n = q.answers.len()
+    for i in 0u64..n {
+        b.push_str("\n")
+        b.push_str(std.text.from_scalar(65u32 + i.to_u32()))
+        b.push_str(". ")
+        b.push_str(q.answers[(turn % n + i) % n])
+    }
+    b.push_str("\n\nReply with the letter of the right answer and nothing else.\n\nLetter:")
+    b.finish()
+}
+
+fn query_body(model: str, content: str, way: Way, seed: u64) -> str {
+    let sample = way.top == 0 && seed != 0
+    let b = std.text.Builder.with_capacity(content.len() + model.len() + 192)
+    b.push_str("{\"model\": ")
+    b.push_str(quote(model))
+    b.push_str(", \"messages\": [{\"role\": \"user\", \"content\": ")
+    b.push_str(quote(content))
+    b.push_str("}], \"max_tokens\": 1, \"temperature\": ")
+    b.push_str(if sample { "1" } else { "0" })
+    if way.top != 0 { b.push_str(", \"top_logprobs\": ${way.top}") }
+    if way.quiet == 1 {
+        b.push_str(", \"chat_template_kwargs\": {\"enable_thinking\": false}")
+    } else if way.quiet == 2 {
+        b.push_str(", \"reasoning_effort\": \"none\"")
+    }
+    if way.top != 0 { b.push_str(", \"logprobs\": true") }
+    else if sample { b.push_str(", \"seed\": ${seed}") }
+    b.push_str("}")
+    b.finish()
+}
+
+fn bad_reply() -> Problem {
+    Problem { message: "The server sent a reply in a form that Scuba Decide does not know." }
+}
+
+fn query_truth(v: std.json.Value) -> bool {
+    match v {
+        .Bool { value } => value,
+        .Number { value } => (std.num.parse_f64(value.text) ?? 0.0) != 0.0,
+        .Null | .Str { .. } | .List { .. } | .Object { .. } => v.len() != 0,
+    }
+}
+
+fn token_logprob(v: std.json.Value) -> f64 fails { Problem } {
+    let s: str = match v {
+        .Number { value } => value.text.clone(),
+        .Str { value } => strip(value),
+        .Bool { .. } | .Null | .List { .. } | .Object { .. } => fail bad_reply(),
+    }
+    try { std.num.parse_f64(s)? } catch { std.Malformed { .. } => fail bad_reply() }
+}
+
+fn higher_probability(a: Token, b: Token) -> Ordering {
+    if a.logprob > b.logprob { .Less } else if a.logprob < b.logprob { .Greater } else { .Equal }
+}
+
+fn first_tokens(mut server: Server, content: str, way: Way, seed: u64) -> Vec<Token> needs { Platform } fails { Problem } {
+    let reply = call(server, "/chat/completions", query_body(server.model, content, way, seed))?
+    let .Some(choices) = reply.get_view("choices") else { fail bad_reply() }
+    let .Some(choice) = choices.at_view(0) else { fail bad_reply() }
+    let model = reply.get("model") ?? std.json.Value.Null
+    let served = if query_truth(model) { last_part(answer_string(model)) } else { "" }
+    if server.served is .Some(previous) {
+        if previous != served {
+            fail Problem { message: "The model changed: it was ${previous}, now ${served} answers." }
+        }
+    } else { server.served = .Some(move served) }
+    let .Some(message) = choice.get_view("message") else { fail bad_reply() }
+    if !message.is_object() { fail bad_reply() }
+    if query_truth(message.get("reasoning_content") ?? std.json.Value.Null) || query_truth(message.get("reasoning") ?? std.json.Value.Null) {
+        return [Token { text: THINKS, logprob: 0.0 }]
+    }
+    let said = message.get("content") ?? std.json.Value.Null
+    let logs = choice.get("logprobs") ?? std.json.Value.Null
+    if query_truth(logs) && !logs.is_object() { fail bad_reply() }
+    let listed = logs.get("content") ?? std.json.Value.Null
+    if way.top == 0 || (!query_truth(said) && !query_truth(listed)) {
+        if query_truth(said) && !said.is_str() { fail bad_reply() }
+        let text = if query_truth(said) { answer_string(said) } else { "" }
+        return [Token { text: move text, logprob: 0.0 }]
+    }
+    if !query_truth(listed) { fail Problem { message: "The reply has no logprobs.", refused: true } }
+    let .Some(first) = listed.at_view(0) else { fail bad_reply() }
+    if !first.is_object() { fail bad_reply() }
+    let top = first.get("top_logprobs") ?? std.json.Value.Null
+    if query_truth(top) && !top.is_array() { fail bad_reply() }
+    let tokens: Vec<Token> = Vec.with_capacity(top.len())
+    for i in 0u64..top.len() {
+        let .Some(one) = top.at_view(i) else { fail bad_reply() }
+        let .Some(token) = one.get_view("token") else { fail bad_reply() }
+        let .Some(logprob) = one.get_view("logprob") else { fail bad_reply() }
+        let lp = token_logprob(logprob)?
+        tokens.push(Token { text: answer_string(token), logprob: lp })
+    }
+    if tokens.len() == 0 || (tokens.len() == 1 && tokens[0].logprob < -0.01) {
+        fail Problem { message: "The reply has logprobs for one token only.", refused: true }
+    }
+    for t in tokens {
+        if !(t.logprob <= 0.001) { fail Problem { message: "The server sent log probabilities above 0." } }
+    }
+    tokens.sort_by(higher_probability)
+    tokens
+}
+
+// Space markers Ġ and Ċ are letters in Unicode, but only separators before the answer.
+fn letter_index(token: str, count: u64) -> u64 needs { Platform } {
+    let index = count
+    for c: u32 in token.chars() {
+        if index == count && (c == 0x120 || c == 0x10a) { continue }
+        if !alnum(c) { continue }
+        if index != count || c < 65 || c > 74 || (c - 65).to_u64() >= count { return count }
+        index = (c - 65).to_u64()
+    }
+    index
+}
+
+fn thinks_aloud(top: str) -> bool needs { Platform } {
+    if top == THINKS { return true }
+    if top.len() == 0 { return false }
+    let c = top.scalar_at(0)
+    if alnum(c) || c == 95 { return false }
+    let end = top.find("\n") ?? top.len()
+    let line = fold(top[0..end].clone().replace("İ", "i").replace("ı", "i"))
+    line.contains("think") || line.contains("channel") || line.contains("reason")
+}
+
+struct Shares { found: Vec<f64>, instead: str }
+
+fn shares(tokens: Vec<Token>, count: u64) -> Shares needs { Platform } {
+    let found: Vec<f64> = Vec.filled(count, 0.0)
+    let top = strip(tokens[0].text)
+    if thinks_aloud(top) { return Shares { found: move found, instead: THINKS } }
+    {
+        let values: [f64] = found.view_of_mut()
+        for t in tokens {
+            let i = letter_index(t.text, count)
+            if i < count {
+                let p = Platform.exp(std.f64.min(t.logprob, 0.0))
+                values[i] += p
+            }
+        }
+    }
+    let instead = if letter_index(top, count) < count { "" }
+        else if top.len() == 0 { "an empty reply" } else { repr(prefix(top, 20)) }
+    Shares { found: move found, instead: move instead }
+}
+
+// CPython's compensated sum. The per-letter and per-vote additions above and below are plain +=.
+struct QuerySum { hi: f64 = 0.0, lo: f64 = 0.0 }
+
+fn add_share(mut total: QuerySum, x: f64) {
+    let t = total.hi + x
+    if total.hi >= x { total.lo += (total.hi - t) + x }
+    else { total.lo += (x - t) + total.hi }
+    total.hi = t
+}
+
+fn share_sum(values: [f64]) -> f64 {
+    let total = QuerySum {}
+    for x in values { add_share(mut total, x) }
+    total.hi + total.lo
+}
+
+fn ask(mut server: Server, text: str, q: Question, way: Way) -> Reading needs { Platform } fails { Problem } {
+    let n = q.answers.len()
+    let asked = if way.votes != 0 { std.num.max(0i64,way.votes).to_u64() } else { n }
+    let rather: str = "something else"
+    let storage: Vec<f64> = Vec.filled(n * n, 0.0)
+    let sums: [f64] = storage.view_of_mut()
+    for k in 0u64..asked {
+        let turn = k % n
+        let tokens = first_tokens(mut server, prompt(text, q, turn), way, k + 1)?
+        let result = shares(tokens, n)
+        if result.instead != "" { rather = result.instead.clone() }
+        for i in 0u64..n {
+            let j = turn * n + (i + turn) % n
+            sums[j] += result.found[i] * n.to_f64() / asked.to_f64()
+        }
+    }
+    let totals: Vec<f64> = Vec.with_capacity(n)
+    let maxima: Vec<f64> = Vec.with_capacity(n)
+    let letters: f64 = std.f64.from_bits(0x7ff0000000000000u64)
+    for turn in 0u64..n {
+        let row = sums[turn * n..(turn + 1) * n]
+        let total = share_sum(row)
+        totals.push(total)
+        letters = std.f64.min(letters, total)
+        let best: f64 = 0.0
+        for x in row { best = std.f64.max(best, x) }
+        maxima.push(best)
+    }
+    if letters < LITTLE {
+        return Reading { notes: ["the model began with ${rather} and not with a letter"] }
+    }
+    let probabilities: Vec<f64> = Vec.with_capacity(n)
+    let changed = true
+    for i in 0u64..n {
+        let total = QuerySum {}
+        let winner = true
+        for turn in 0u64..n {
+            let x = sums[turn * n + i]
+            add_share(mut total, x / totals[turn])
+            if x != maxima[turn] { winner = false }
+        }
+        probabilities.push((total.hi + total.lo) / n.to_f64())
+        if winner { changed = false }
+    }
+    let notes: Vec<str> = []
+    if changed { notes.push("the order of the answers changed the answer") }
+    if letters < 0.5 {
+        let percent = fmt(letters * 100.0, "%.0f")
+        notes.push("the letters got only ${percent}% of the probability, the model would rather begin with ${rather}")
+    }
+    Reading { probabilities: move probabilities, changed: changed, notes: move notes }
+}
+
+fn round_up(votes: i64, n: u64) -> i64 {
+    let count = n.to_i64()
+    if votes <= 0 { return votes - votes % count }
+    let extra = (count - votes % count) % count
+    if votes > std.i64.MAX - extra { return 0 }
+    votes + extra
+}
+
+fn find_way(mut server: Server, q: Question, votes: i64) -> Way needs { Platform } fails { Problem } {
+    let n = q.answers.len()
+    let rounded = round_up(votes, n)
+    if votes > 0 && rounded == 0 { fail Problem { message: "Too many votes." } }
+    let content = prompt(CONTROL, q, 0)
+    let rather: str = ""
+    let refused: str = ""
+    let tops: Vec<u64> = if votes != 0 { [0] } else { [20, 10, 5] }
+    for quiet in [1u64, 0u64, 2u64] {
+        for top in tops {
+            let way = Way { top: top, votes: rounded, quiet: quiet }
+            let tokens: Vec<Token> = try { first_tokens(mut server, content, way, 0)? } catch {
+                Problem { message, refused: true } => {
+                    if refused == "" { refused = message.clone() }
+                    []
+                },
+                _ => ?
+            }
+            if tokens.len() == 0 { continue }
+            let result = shares(tokens, n)
+            if share_sum(result.found.view_of()) >= LITTLE { return way }
+            if rather == "" {
+                rather = if result.instead == "" { "something else" } else { result.instead.clone() }
+            }
+            break
+        }
+    }
+    if rather == THINKS {
+        fail Problem { message: "The model thinks aloud, and the request could not turn that off. Turn it off on the server (llama-server: --reasoning off) or name another model." }
+    }
+    if rather != "" { fail Problem { message: "The model does not answer with a letter. It begins with ${rather}." } }
+    if refused.contains("logprobs") {
+        refused = "${refused} The tool needs them for every letter. With --votes 10 it asks ten times and counts the answers."
+    }
+    fail Problem { message: move refused }
+}
+
+fn control(mut server: Server, q: Question, way: Way) -> Vec<Token> needs { Platform } fails { Problem } {
+    if way.top == 0 { return [] }
+    let tokens = first_tokens(mut server, prompt(CONTROL, q, 0), way, 0)?
+    let result: Vec<Token> = []
+    for i in 0u64..std.num.min<u64>(10, tokens.len()) {
+        if tokens[i].logprob > -50.0 {
+            result.push(Token { text: tokens[i].text.clone(), logprob: round_to(tokens[i].logprob, 3) })
+        }
+    }
+    result
+}
+
+fn gap_order(a: f64, b: f64) -> Ordering {
+    if a < b { .Less } else if a > b { .Greater } else { .Equal }
+}
+
+fn same_model(old: Vec<Token>, now: Vec<Token>) -> bool {
+    if old.len() == 0 { return true }
+    // A duplicate token replaces the earlier entry before computing the missing-token penalty.
+    let lowest: f64 = 0.0
+    let seen = false
+    for i in 0u64..now.len() {
+        let last = true
+        for j in (i + 1)..now.len() {
+            if now[j].text == now[i].text { last = false; break }
+        }
+        if last && (!seen || now[i].logprob < lowest) { lowest = now[i].logprob; seen = true }
+    }
+    let gaps: Vec<f64> = Vec.with_capacity(old.len())
+    for t in old {
+        let p = lowest - 1.0
+        for current in now {
+            if current.text == t.text { p = current.logprob }
+        }
+        gaps.push(std.f64.abs(t.logprob - p))
+    }
+    gaps.sort_by(gap_order)
+    let mid = gaps.len() / 2
+    if gaps.len() % 2 == 1 { gaps[mid] < 0.5 }
+    else { (gaps[mid - 1] + gaps[mid]) / 2.0 < 0.5 }
+}

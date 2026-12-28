@@ -75,7 +75,21 @@ class Ask(unittest.TestCase):
         self.assertEqual((code, out, err), (0, "not measured\nyes  0.800\nno   0.200\n", ""))
         body = server.bodies[-1]
         self.assertEqual((body["max_tokens"], body["temperature"], body["logprobs"], body["top_logprobs"]), (1, 0, True, 20))
-        self.assertNotIn("chat_template_kwargs", body)
+
+    def test_gateway_rejects_reasoning_only_responses(self):
+        def gateway(seen):
+            if seen.body.get("chat_template_kwargs") != {"enable_thinking": False}:
+                return 502, {"error": {"message": "empty content (reasoning-only or no output)"}}
+            return knows(number)(seen)
+        code, out, _, _ = ask(gateway)
+        self.assertEqual((code, out), (0, "not measured\nyes  0.800\nno   0.200\n"))
+
+    def test_server_that_rejects_chat_template_options(self):
+        def strict(seen):
+            return (400, {"message": "unknown option"}) if "chat_template_kwargs" in seen.body else knows(number)(seen)
+        code, out, _, server = ask(strict)
+        self.assertEqual((code, out), (0, "not measured\nyes  0.800\nno   0.200\n"))
+        self.assertNotIn("chat_template_kwargs", server.bodies[-1])
 
     def test_text_first_question_last_and_every_order(self):
         code, out, _, server = ask(knows(lambda _: {"billing": 0.2, "delivery": 0.7, "other": 0.1}), "A parcel", "-a", "billing,delivery,other")
@@ -230,7 +244,7 @@ class NoAnswer(Folder):
                     answer["choices"][0]["logprobs"]["content"][0]["top_logprobs"][0]["logprob"] = value
                 return answer
             return model
-        for value in (float("nan"), 0.98, None, "high"):
+        for value in (float("nan"), 0.98, None, "high", False):
             self.assertNotIn("Another model", self.check(broken(value))[0])
 
     def test_nothing_goes_to_another_address(self):
@@ -248,6 +262,10 @@ class NoAnswer(Folder):
             self.assertNotIn("127.0.0.1:9", err)
         with FakeServer(knows(number)) as server:
             self.assertIn("fake-1, fake-2", run("ask", "-q", QUESTION, text="Hello", url=server.url, SCUBA_DECIDE_MODEL="")[2])
+            server.model_ids = []
+            code, out, err = run("ask", "-q", QUESTION, text="Hello", url=server.url, SCUBA_DECIDE_MODEL="")
+            self.assertEqual((code, out), (2, ""))
+            self.assertIn("The server lists no models", err)
             for text in ("", " \n", b"\xff\xfe\x00", "\u200b\u200c\ufeff\u00ad" * 25):
                 self.assertEqual(run("ask", "-q", QUESTION, text=text, url=server.url)[:2], (2, ""))
             bad = run("ask", "-q", QUESTION, text="Hello", url=server.url, SCUBA_DECIDE_KEY=KEY + "\n")
@@ -268,7 +286,9 @@ class Measure(Folder):
                 content = file.read()
             rule = json.loads(content)
             self.assertEqual((rule["question"], rule["answers"], rule["model"], rule["limit"]), (QUESTION, ["yes", "no"], "fake-1", 5))
-            self.assertEqual((rule["examples"], rule["way"]), ({"yes": 40, "no": 60}, {"top_logprobs": 20}))
+            self.assertEqual(rule["examples"], {"yes": 40, "no": 60})
+            options = ("top_logprobs", "chat_template_kwargs", "reasoning_effort")
+            self.assertEqual(rule["way"], {k: v for k, v in server.bodies[-1].items() if k in options})
             for private in ("is worth", "points", "127.0.0.1", "http", KEY):
                 self.assertNotIn(private, content)
             self.assertRegex(out, r"Probability of yes: below 0\.\d+ no, above 0\.\d+ yes, between them check\.")

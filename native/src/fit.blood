@@ -1,0 +1,276 @@
+namespace decide
+
+// Compare at the boundary in units of the supplied limit. Multiplying a
+// decimal limit first can put an exact integer rank one ulp below the step.
+fn rank_below(size: u64, limit: f64) -> u64 {
+    let count: f64 = size.to_f64() + 1.0
+    let rank: u64 = (limit * count / 100.0).floor().to_u64()
+    if 100.0 * (rank + 1).to_f64() / count <= limit { return rank + 1 }
+    if rank > 0 && 100.0 * rank.to_f64() / count > limit { return rank - 1 }
+    rank
+}
+
+fn part_size(steps: u64, limit: f64) -> u64 {
+    let amount: f64 = 100.0 * steps.to_f64()
+    let count: u64 = (amount / limit).ceil().to_u64()
+    if count > 1 && amount / (count - 1).to_f64() <= limit { return count - 2 }
+    if amount / count.to_f64() > limit { return count }
+    count - 1
+}
+
+fn needed(limit: f64) -> u64 {
+    part_size(1, limit)
+}
+
+fn fit(examples: Vec<Example>, n: u64, limit: f64) -> Cutoffs {
+    let all: Vec<bool> = []
+    fit_part(examples, n, limit, all)
+}
+
+fn fit_part(examples: Vec<Example>, n: u64, limit: f64, kept: Vec<bool>) -> Cutoffs {
+    let low: u64 = std.u64.MAX
+    let high: u64 = 0
+    for i in 0u64..examples.len() {
+        if kept.len() > 0 && !kept[i] { continue }
+        let size: u64 = examples[i].length
+        if size < low { low = size }
+        if size > high { high = size }
+    }
+    let scores: Vec<f64> = Vec.with_capacity(n)
+    let own: Vec<f64> = []
+    for a in 0u64..n {
+        own.clear()
+        for i in 0u64..examples.len() {
+            if kept.len() > 0 && !kept[i] { continue }
+            if examples[i].right == a {
+                // A reply without a letter rules no answer out.
+                if examples[i].probabilities.len() == n {
+                    own.push(examples[i].probabilities[a])
+                } else { own.push(1.0) }
+            }
+        }
+        if own.len() == 0 {
+            scores.push(0.0)
+            continue
+        }
+        own.sort_unstable()
+        let rank: u64 = rank_below(own.len(), limit)
+        let index: u64 = if rank == 0 { own.len() - 1 } else { rank - 1 }
+        let cut: f64 = own[index]
+        let below: f64 = -1.0
+        for i in 0u64..examples.len() {
+            if kept.len() > 0 && !kept[i] { continue }
+            if examples[i].right != a && examples[i].probabilities.len() == n {
+                let p: f64 = examples[i].probabilities[a]
+                if p < cut && p > below { below = p }
+            }
+        }
+        // Lower the cutoff only while no other answer's example enters.
+        for j in 0u64..own.len() {
+            if own[j] > below {
+                scores.push(own[j])
+                break
+            }
+        }
+    }
+    Cutoffs { scores, low, high }
+}
+
+fn length_matches(rule: Cutoffs, size: u64) -> bool {
+    size >= rule.low / 2 + rule.low % 2 && size / 2 + size % 2 <= rule.high
+}
+
+fn unlike(rule: Cutoffs, size: u64) -> str {
+    if length_matches(rule, size) { return "" }
+    "the text has ${size} characters, the examples had ${rule.low} to ${rule.high}"
+}
+
+// The two indices past the answers distinguish no match from several.
+fn choice(rule: Cutoffs, p: Vec<f64>) -> u64 {
+    let n: u64 = rule.scores.len()
+    let found: u64 = n
+    if p.len() != n { return n }
+    for i in 0u64..n {
+        if p[i] >= rule.scores[i] {
+            if found != n { return n + 1 }
+            found = i
+        }
+    }
+    found
+}
+
+fn judge(rule: Cutoffs, answers: Vec<str>, p: Vec<f64>, size: u64) -> (str, str) needs { Platform } {
+    let reason: str = unlike(rule, size)
+    if reason != "" { return ("check", reason) }
+    if p.len() == 0 || p.len() != answers.len() { return ("check", "the model did not answer with a letter") }
+    let found: u64 = choice(rule, p)
+    if found == rule.scores.len() { return ("check", "the model is less sure than it was with the examples") }
+    if found < answers.len() { return (answers[found].clone(), "") }
+    let possible: str = ""
+    for i in 0u64..answers.len() {
+        if p[i] >= rule.scores[i] {
+            if possible != "" { possible.push(" and ") }
+            possible.push(answers[i])
+            possible.push(" (")
+            possible.push(fmt(p[i], "%.2f"))
+            possible.push(")")
+        }
+    }
+    possible.push(" are possible")
+    ("check", possible)
+}
+
+fn count_part(rule: Cutoffs, examples: Vec<Example>, kept: Vec<bool>, mut total: [Counts]) {
+    for i in 0u64..examples.len() {
+        if kept.len() > 0 && kept[i] { continue }
+        let a: u64 = examples[i].right
+        if a >= total.len { continue }
+        let verdict: u64 = if length_matches(rule, examples[i].length) {
+            choice(rule, examples[i].probabilities)
+        } else { total.len }
+        if verdict >= total.len {
+            total[a].check += 1
+        } else if verdict == a {
+            total[a].right += 1
+        } else {
+            total[a].wrong += 1
+        }
+    }
+}
+
+fn counts(rule: Cutoffs, examples: Vec<Example>) -> Vec<Counts> {
+    let all: Vec<bool> = []
+    let total: Vec<Counts> = Vec.filled(rule.scores.len(), Counts {})
+    count_part(rule, examples, all, mut total)
+    total
+}
+
+// CPython seeds MT19937 with init_by_array([0]), not init_genrand(0).
+struct Draw { words: [u32; 624], cursor: u64 }
+
+@overflow(wrap)
+fn seeded_draw() -> Draw {
+    let words: [u32; 624] = [0u32; 624]
+    words[0] = 19650218u32
+    for i in 1u64..624u64 {
+        let prev: u32 = words[i - 1]
+        words[i] = 1812433253u32 * (prev ^ (prev >> 30)) + i.to_u32()
+    }
+    let at: u64 = 1
+    for phase in 0u64..2u64 {
+        let rounds: u64 = 624 - phase
+        for _ in 0u64..rounds {
+            let prev: u32 = words[at - 1]
+            let mixed: u32 = prev ^ (prev >> 30)
+            if phase == 0 {
+                words[at] = words[at] ^ (mixed * 1664525u32)
+            } else {
+                words[at] = (words[at] ^ (mixed * 1566083941u32)) - at.to_u32()
+            }
+            at += 1
+            if at == 624 {
+                words[0] = words[623]
+                at = 1
+            }
+        }
+    }
+    words[0] = 0x80000000u32
+    Draw { words, cursor: 0 }
+}
+
+@overflow(wrap)
+fn draw_word(mut draw: Draw) -> u32 {
+    let i: u64 = draw.cursor
+    let next: u64 = (i + 1) % 624
+    let pair: u32 = (draw.words[i] & 0x80000000u32) | (draw.words[next] & 0x7fffffffu32)
+    let y: u32 = draw.words[(i + 397) % 624] ^ (pair >> 1)
+    if (pair & 1u32) != 0 { y = y ^ 0x9908b0dfu32 }
+    draw.words[i] = y
+    draw.cursor = next
+    y = y ^ (y >> 11)
+    y = y ^ ((y << 7) & 0x9d2c5680u32)
+    y = y ^ ((y << 15) & 0xefc60000u32)
+    y ^ (y >> 18)
+}
+
+fn shuffle_part(mut draw: Draw, mut rows: [u64]) {
+    let n: u64 = rows.len
+    while n > 1 {
+        // _randbelow uses n.bit_length(), including when n is a power of two.
+        let bits: u64 = 64 - n.leading_zeros()
+        let j: u64 = n
+        while j >= n {
+            j = draw_word(mut draw).to_u64()
+            if bits <= 32 {
+                j = j >> (32 - bits)
+            } else {
+                let upper: u64 = draw_word(mut draw).to_u64() >> (64 - bits)
+                j = j | (upper << 32)
+            }
+        }
+        n -= 1
+        rows.swap(n, j)
+    }
+}
+
+fn halves(examples: Vec<Example>, n: u64, limit: f64) -> Vec<Counts> {
+    let total: Vec<Counts> = Vec.filled(n, Counts {})
+    let grouped: Vec<u64> = Vec.with_capacity(examples.len())
+    let ends: Vec<u64> = []
+    let parts: Vec<u64> = []
+    let held_out: bool = false
+    for a in 0u64..n {
+        let start: u64 = grouped.len()
+        for i in 0u64..examples.len() {
+            if examples[i].right == a { grouped.push(i) }
+        }
+        let size: u64 = grouped.len() - start
+        let steps: u64 = rank_below(size, limit) / 2
+        let part: u64 = part_size(if steps == 0 { 1 } else { steps }, limit)
+        if part < size { held_out = true }
+        ends.push(grouped.len())
+        parts.push(part)
+    }
+    if !held_out { return total }
+    let draw: Draw = seeded_draw()
+    let rows: Vec<u64> = Vec.with_capacity(grouped.len())
+    let kept: Vec<bool> = Vec.filled(examples.len(), false)
+    for _ in 0u64..200u64 {
+        rows.clear()
+        rows.append_copy(grouped)
+        {
+            let start: u64 = 0
+            let mask: [bool] = kept.view_of_mut()
+            for a in 0u64..n {
+                shuffle_part(mut draw, mut rows.slice_mut(start, ends[a]))
+                for j in start..ends[a] { mask[rows[j]] = j - start < parts[a] }
+                start = ends[a]
+            }
+        }
+        let rule: Cutoffs = fit_part(examples, n, limit, kept)
+        count_part(rule, examples, kept, mut total)
+    }
+    total
+}
+
+fn bad_luck(size: u64, limit: f64) -> f64 needs { Platform } {
+    let below: u64 = rank_below(size, limit)
+    let low: f64 = 0.0
+    let high: f64 = 1.0
+    let coefficients: Vec<f64> = Vec.with_capacity(below)
+    let factorial: f64 = Platform.lgamma(size.to_f64() + 1.0)
+    for i in 0u64..below {
+        coefficients.push(factorial - Platform.lgamma(i.to_f64() + 1.0) - Platform.lgamma((size - i).to_f64() + 1.0))
+    }
+    for _ in 0u64..40u64 {
+        let x: f64 = (low + high) / 2.0
+        let hit: f64 = Platform.log(x)
+        let miss: f64 = Platform.log1p(-x)
+        let chance: f64 = 0.0
+        for i in 0u64..below {
+            chance += Platform.exp(coefficients[i] + i.to_f64() * hit + (size - i).to_f64() * miss)
+        }
+        if chance > 0.05 { low = x } else { high = x }
+    }
+    round_to(100.0 * high, 1)
+}

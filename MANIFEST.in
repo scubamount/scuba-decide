@@ -1,0 +1,2 @@
+include bin/scuba-decide native/package.blood native/system.c
+recursive-include native/src *.blood
