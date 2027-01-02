@@ -27,7 +27,7 @@ uv tool install git+https://github.com/scubamount/scuba-decide
 scuba-decide --version
 ```
 
-If your shell cannot find the command, add the directory printed by `uv tool dir --bin` to your `PATH`. On an Apple silicon Mac with Blood 0.0.28 and the command line tools, the installer builds the [native command](#run-it-without-python). Otherwise it installs the Python command. You can also run `python3 scuba_decide.py` from a copy of this repository with Python 3.9 or newer and no other packages.
+If your shell cannot find the command, add the directory printed by `uv tool dir --bin` to your `PATH`. On an Apple silicon Mac with Blood 0.0.30 and the command line tools, the installer builds the [native command](#run-it-without-python). Otherwise it installs the Python command. You can also run `python3 scuba_decide.py` from a copy of this repository with Python 3.9 or newer and no other packages.
 
 ## Pick a model
 
@@ -229,7 +229,7 @@ The pairs are short English sentences. Other texts and other questions can come 
 
 ## Run it without Python
 
-To build the same five commands directly with Blood 0.0.28 and the command line tools on a Mac:
+To build the same five commands directly with Blood 0.0.30 and the command line tools on a Mac:
 
 ```sh
 (cd native && blood build decide.main -o ../scuba-decide)
